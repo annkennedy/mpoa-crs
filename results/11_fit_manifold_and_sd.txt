@@ -1,0 +1,11 @@
+Iso-rate (13.4 Hz) family of (drive η̄, heterogeneity Δ) combinations:
+  Δ        η̄(req)   logSD   skew(logr)   character
+      5.9    155.5  0.054   -0.327      pure drive
+     11.2    152.5  0.078   -0.219      mixed
+     41.2    129.0  0.159   +0.314      mixed
+     78.8     68.9  0.246   +0.429      hetero-heavy
+
+Data CRS targets: logSD 0.241 (10-cell est; noisy), skew +0.77.
+Every point on the curve matches the MEAN RATE. The data log-SD picks the starred combination (Δ≈79, η̄≈69) — i.e. a LARGE effective-drive increase plus a MODEST heterogeneity increase. Endpoints: pure drive (Δ=Δ_ctrl, η̄ huge, SD too low) ↔ hetero-heavy (Δ huge, η̄ small/negative, SD too high).
+
+WHY ctrl SD (0.38) is unreachable: SD(log r)=p·SD(log η). QIF p=½ halves the excitability spread, and sqrt turns the Lorentzian 1/η² tail into a light 1/r³ rate tail, so SD(log r) saturates ≈0.33 < 0.38 for ANY Δ. Steeper f-I (p≳0.75 — closer to the full Izhikevich model away from threshold) lifts the ceiling above 0.38. The data's 0.38 is also a noisy 10-cell estimate (±~0.07), so it may not truly exceed the ceiling.

@@ -1,0 +1,13 @@
+
+Per-group medians (tagged):  rate | obs_bf | exp_bf(Poisson) | excess | thinned_bf | CV | LV
+  vglut2 ctrl     3.05 | 0.032 | 0.030 | -0.002 | 0.007 | 0.94 | 1.01
+  vglut2 CRS     12.87 | 0.129 | 0.121 | -0.005 | 0.008 | 0.97 | 1.00
+  vgat ctrl       6.50 | 0.063 | 0.063 | -0.000 | 0.007 | 0.99 | 1.01
+  vgat CRS        5.38 | 0.070 | 0.052 | +0.007 | 0.008 | 1.00 | 1.01
+
+vglut2 ctrl vs CRS (Mann-Whitney, tagged):
+  observed burst frac     : ctrl 0.032  CRS 0.129  p=0.0013
+  EXCESS over Poisson     : ctrl -0.002  CRS -0.005  p=0.5708
+  rate-MATCHED burst frac : ctrl 0.007  CRS 0.008  p=0.3073
+  CV(ISI)                 : ctrl 0.939  CRS 0.973  p=0.2413
+  LV                      : ctrl 1.006  CRS 1.002  p=0.9698

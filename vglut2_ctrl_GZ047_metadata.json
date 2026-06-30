@@ -1,0 +1,9 @@
+{
+  "animal_id": "GZ047",
+  "mouse_line": "Vglut2-Cre::Ai27",
+  "condition": "ctrl",
+  "age_days": 72,
+  "crs_protocol": "3 weeks daily body restraint, 2 hours/day",
+  "recording": "16-ch optrode, NeuroNexus, MPOA, Open Ephys",
+  "optotagging": "3ms LED pulse"
+}

@@ -1,0 +1,30 @@
+Pairwise tagged-tagged correlations at 500 ms bins (median):
+  vglut2 : ctrl -0.010 -> CRS -0.009  p=1.0000
+  vgat   : ctrl -0.013 -> CRS -0.025  p=0.4877
+
+Participation-ratio dimensionality (correlation matrix):
+  group        pop         bin    N   PR    PR/N
+  vglut2 ctrl  all        100ms  20 19.39  0.97
+  vglut2 ctrl  all        500ms  20 17.66  0.88
+  vglut2 ctrl  tagged     100ms  10  9.86  0.99
+  vglut2 ctrl  tagged     500ms  10  9.52  0.95
+  vglut2 ctrl  nontagged  100ms  10  9.86  0.99
+  vglut2 ctrl  nontagged  500ms  10  9.26  0.93
+  vglut2 CRS   all        100ms  20 19.38  0.97
+  vglut2 CRS   all        500ms  20 17.20  0.86
+  vglut2 CRS   tagged     100ms  10  9.86  0.99
+  vglut2 CRS   tagged     500ms  10  9.32  0.93
+  vglut2 CRS   nontagged  100ms  10  9.85  0.98
+  vglut2 CRS   nontagged  500ms  10  9.28  0.93
+  vgat ctrl    all        100ms  20 19.42  0.97
+  vgat ctrl    all        500ms  20 17.38  0.87
+  vgat ctrl    tagged     100ms  10  9.86  0.99
+  vgat ctrl    tagged     500ms  10  9.32  0.93
+  vgat ctrl    nontagged  100ms  10  9.85  0.98
+  vgat ctrl    nontagged  500ms  10  9.42  0.94
+  vgat CRS     all        100ms  20 19.51  0.98
+  vgat CRS     all        500ms  20 17.35  0.87
+  vgat CRS     tagged     100ms  10  9.87  0.99
+  vgat CRS     tagged     500ms  10  9.35  0.94
+  vgat CRS     nontagged  100ms  10  9.89  0.99
+  vgat CRS     nontagged  500ms  10  9.30  0.93

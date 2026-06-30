@@ -1,0 +1,9 @@
+within-tagged pairwise correlation (median; ctrl vs CRS MWU):
+  vglut2 : ctrl -0.007 -> CRS -0.005  p=0.9229
+  vgat   : ctrl -0.001 -> CRS -0.006  p=0.5186
+
+population coupling (median):
+  vglut2 ctrl : -0.014
+  vglut2 CRS  : +0.001
+  vgat ctrl   : -0.016
+  vgat CRS    : -0.018

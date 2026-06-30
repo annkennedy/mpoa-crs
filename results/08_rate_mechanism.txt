@@ -1,0 +1,20 @@
+Across-cell tagged firing-rate distribution (10 cells/group):
+  group        mean   SD    CV   logSD  skew
+  vglut2 ctrl   3.48  2.52  0.72 0.380 +0.18
+  vglut2 CRS   13.39  7.00  0.52 0.241 +0.77
+  vgat ctrl     7.06  2.69  0.38 0.158 +0.77
+  vgat CRS      6.43  3.04  0.47 0.205 +0.47
+
+vglut2 ctrl vs CRS  log-rate SD: 0.380 -> 0.241 (Δ=-0.139; Levene p=0.010)
+   mean log-rate shift: 0.409 -> 1.071 (Δ=+0.662 dex = ×4.59)
+   interpretation: relative dispersion NARROWED (CV & log-SD fell) ⇒ NOT Δv-broadening; consistent with a feedforward DRIVE/EXCITABILITY increase (I↑ or v̄θ↓) lifting the population up and off the rate floor (compressive gain).
+   (recurrent-coupling J↑ and Δv↓ are both disfavoured: they predict ↑corr / ↓dimensionality / oscillations, none seen in scripts 04 & 07.)
+
+Adaptation proxies (tagged medians; Poisson/no-adaptation ⇒ ≈0):
+  group        lag1_ISI_corr   rate_trend(/s)
+  vglut2 ctrl   -0.063        +0.0025
+  vglut2 CRS    -0.016        -0.0001
+  vgat ctrl     -0.018        +0.0000
+  vgat CRS      -0.005        +0.0005
+  lag1 ISI vglut2  ctrl vs CRS: p=0.427
+  lag1 ISI vgat    ctrl vs CRS: p=0.734

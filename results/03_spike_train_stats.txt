@@ -1,0 +1,9 @@
+metric            celltype  ctrl_med   CRS_med      p     r
+cv_isi            vglut2     0.939    0.973   0.241  +0.32
+cv_isi            vgat       0.990    0.997   0.850  -0.06
+lv                vglut2     1.006    1.002   0.970  -0.02
+lv                vgat       1.010    1.010   0.970  -0.02
+fano              vglut2     0.906    1.000   0.307  +0.28
+fano              vgat       0.983    0.982   0.850  -0.06
+burst_frac        vglut2     0.032    0.129   0.001  +0.86
+burst_frac        vgat       0.063    0.070   0.734  -0.10

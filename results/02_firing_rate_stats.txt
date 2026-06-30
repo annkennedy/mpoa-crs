@@ -1,0 +1,4 @@
+vglut2  tagged: ctrl median   3.05 Hz  ->  CRS median  12.87 Hz | U=6 p=0.0010 rank-biserial r=+0.88
+vgat    tagged: ctrl median   6.50 Hz  ->  CRS median   5.38 Hz | U=63 p=0.3447 rank-biserial r=-0.26
+ctrl: vglut2 median   3.05 Hz  vs  vgat median   6.50 Hz | U=17 p=0.0139 r=+0.66
+CRS : vglut2 median  12.87 Hz  vs  vgat median   5.38 Hz | U=86 p=0.0081 r=-0.71

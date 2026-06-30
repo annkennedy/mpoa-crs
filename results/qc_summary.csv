@@ -1,0 +1,9 @@
+group,tag,n_cells,total_spikes,median_rate_hz
+vgat CRS,nontagged,10,5010,7.924999999999999
+vgat CRS,tagged,10,3860,5.383333333333333
+vgat ctrl,nontagged,10,1826,2.7916666666666665
+vgat ctrl,tagged,10,4236,6.5
+vglut2 CRS,nontagged,10,5159,6.841666666666667
+vglut2 CRS,tagged,10,8036,12.866666666666667
+vglut2 ctrl,nontagged,10,3245,4.816666666666666
+vglut2 ctrl,tagged,10,2090,3.0500000000000003

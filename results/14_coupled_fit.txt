@@ -1,0 +1,23 @@
+       intervention     rateE    logsd     corrE     dimE    cvisi       osc  reached     note
+          DATA ctrl  3.483333 0.380000  0.000000 0.588488 0.940000  6.793892     True   target
+           DATA CRS 13.393333 0.240000  0.000000 0.588488 0.970000  6.793892     True   target
+     model baseline  4.013393 0.361610  0.004225 0.588488 0.836391  6.793892     True ctrl fit
+   external drive ↑ 14.369643 0.406105  0.006126 0.440925 0.772745  6.414911     True         
+  spike threshold ↓ 14.842857 0.361702  0.006969 0.490399 0.642762  5.226566     True         
+     E–E coupling ↑ 10.288393 0.389687  0.028780 0.516137 0.877574 28.698621    False max 61Hz
+       inhibition ↓ 11.657143 0.292402  0.006091 0.578886 0.339539  5.268513    False max 60Hz
+    heterogeneity ↓  3.938393 0.348714  0.005141 0.591922 0.718996  8.419010    False  max 4Hz
+       synaptic τ ↓  7.347321 0.305358 -0.000036 0.547638 0.090612  3.445191    False  max 7Hz
+adaptation τ ↓ (a↑)  5.749107 0.366903  0.006009 0.575280 0.773121  7.073996    False  max 6Hz
+    heterogeneity ↑  6.826786 0.423525  0.009999 0.495960 1.267501  4.517334    False  max 7Hz
+
+BASELINE corr=0.004 dim=0.59 cv=0.84 osc=6.8 logSD=0.36.  CRS-match = reaches ×3.8 rate while staying asynchronous (osc/corr flat) and irregular (CV not collapsed).
+
+external drive ↑       ✓ MATCH    reaches CRS rate; stays asynchronous (osc/corr flat) & irregular (CV preserved); dispersion ≈ unchanged
+spike threshold ↓      ✓ MATCH    reaches CRS rate; stays asynchronous (osc/corr flat) & irregular (CV preserved); dispersion ≈ unchanged
+E–E coupling ↑         ✗ rate     synchronises / runs away before the CRS rate
+inhibition ↓           ✗ rate     destabilises / runs away before the CRS rate
+heterogeneity ↓        ✗ rate     too weak to reach the CRS rate
+synaptic τ ↓           ✗ rate     too weak to reach the CRS rate
+adaptation τ ↓ (a↑)    ✗ rate     too weak to reach the CRS rate
+heterogeneity ↑        ✗ rate     too weak to reach the CRS rate

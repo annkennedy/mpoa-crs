@@ -1,0 +1,13 @@
+  condition   mean_hz     fold    logsd  mean_corr  pr_norm
+  DATA ctrl  3.483333 1.000000 0.379767   0.000000 0.990000
+   DATA CRS 13.393333 3.844976 0.240697  -0.005000 0.930000
+ model ctrl  3.531552 1.013843 0.298940   0.000776 0.919032
+  drive η̄↑ 13.428477 3.855065 0.051282   0.000578 0.906030
+  hetero Δ↑ 13.715327 3.937415 0.310670   0.000929 0.924600
+coupling J↑ 14.779528 4.242927 0.148136   0.009782 0.915967
+
+HETERO Δ↑   : logSD 0.311 BROADENS while data NARROWS (0.38->0.24) => RULED OUT.
+DRIVE η̄↑    : rate x3.9, dispersion narrows, corr +0.001, PR/N 0.91 -> async preserved => CONSISTENT.
+COUPLING J↑ : rate x4.2, corr +0.010, PR/N 0.92 -> also CONSISTENT, because in the mean field J enters as +J*r (self-generated DRIVE), so global coupling and feedforward drive are nearly degenerate in these statistics. They diverge only (a) near the synchronisation/saturation instability the full gain requires (see 09_coupling_sweep: collapses at J>~28), and (b) under realistic SPARSE recurrence, which would add pairwise correlations -- absent here.
+
+=> Data = an increase in EFFECTIVE excitatory drive (feedforward input / intrinsic excitability, or self-consistent recurrence). Heterogeneity change ruled out by the dispersion direction; the FLAT correlations/dimensionality argue against the structured-recurrence route, mildly favouring a feedforward/intrinsic origin.

@@ -1,0 +1,10 @@
+  ws        Ie0  base_logsd  base_cv  crs_logsd  sd_ratio   crs_cv  crs_corr  crs_osc
+1.00  10.498999    0.402480 0.885040   0.338530  0.841112 0.846972  0.002237 3.314635
+0.60   2.620862    0.394236 0.868056   0.300428  0.762050 0.826410  0.000686 3.693410
+0.35  -5.095282    0.373985 0.853595   0.275673  0.737123 0.808470  0.000564 3.275481
+0.20 -11.461776    0.371078 0.872262   0.256237  0.690521 0.816881 -0.000481 3.233423
+0.10 -18.936245    0.362065 0.872378   0.249158  0.688158 0.808986 -0.000229 2.624853
+0.00 -35.555714    0.355719 0.848871   0.246694  0.693507 0.813079 -0.000513 4.525931
+
+The data SD-ratio 0.63 is reproduced at coupling ×0.10 (weak): drive↑ there narrows dispersion to ratio 0.69 while staying asynchronous (corr -0.000, osc 3) and irregular (CV 0.81). Full/strong coupling (×1.0) PRESERVES dispersion (ratio 0.84) — it cannot reproduce the narrowing.
+=> The significant dispersion narrowing is a SECOND independent signature of WEAK recurrent coupling, converging with the flat pairwise correlations. The mechanism is increased excitatory DRIVE in a weakly-coupled, fluctuation-driven regime: that simultaneously gives rate↑, dispersion↓ (off the compressive single-neuron f-I, not masked by tight balance), flat correlations/dimensionality/oscillation, and irregular firing (noise-sustained).

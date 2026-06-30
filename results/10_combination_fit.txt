@@ -1,0 +1,15 @@
+           condition   mean_hz    logsd  mean_corr  pr_norm        eta     Delta
+           DATA ctrl  3.483333 0.379767   0.000000 0.990000        NaN       NaN
+            DATA CRS 13.393333 0.240697  -0.005000 0.930000        NaN       NaN
+          model ctrl  3.483333 0.290455  -0.000327 0.918780   1.000000  4.624132
+          drive only 13.393334 0.054147   0.004117 0.823890 123.849343  4.624132
+         hetero only 13.394594 0.306170  -0.000190 0.921972   1.000000 66.936263
+     Δ↑ + drive↓ (a) 13.393390 0.308987  -0.000066 0.920390   0.400000 67.117516
+JOINT fit  Δ↑+drive↑ 13.469312 0.231764   0.000493 0.906346  68.282915 58.272377
+
+Targets (data CRS): mean 13.39 Hz, log-SD 0.241.
+Calibrated ctrl: eta_bar=1.0, Delta=4.62.
+JOINT fit: eta 1.0->68.3 (drive/coupling↑) AND Delta 4.62->58.27 (heterogeneity↑) -> mean 13.47 Hz, logSD 0.232 (hits BOTH).
+Combo (a) Δ↑+drive↓ (eta=0.4): needs Delta=67, logSD=0.309 -> too broad vs data 0.24; reducing drive forces huge Delta and over-broadens.
+INTERPRETATION: a combination DOES fit both rate and dispersion better than any single knob -- specifically effective DRIVE↑ (rate) + a MODEST heterogeneity↑ (restores the dispersion that pure drive over-narrows). But this is the user's combo (b) (Δ↑ + coupling↑ ≡ Δ↑ + drive↑), NOT (a): REDUCING drive fights the 4x rate rise and forces an over-broad distribution.
+CAVEAT: corr & PR/N are ~flat across ALL asynchronous manipulations, so only 2 scalars (rate, log-SD) constrain the fit; 2 free knobs match 2 scalars trivially. With n=1 animal and a noisy 10-cell log-SD whose ctrl value (0.38) the model can't even reach (ceiling ~0.30), the data do NOT require a heterogeneity change -- they only require effective drive↑. The combination is ALLOWED and fits marginally better, not DEMANDED.

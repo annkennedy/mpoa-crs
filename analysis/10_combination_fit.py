@@ -222,10 +222,11 @@ def main() -> None:
 
     # (B,C) scorecard: log-SD and rate fold
     order = ["DATA ctrl", "DATA CRS", "model ctrl", "drive only", "hetero only", "coupling only",
-             "Δ↑ + drive↓ (a)", "JOINT fit  Δ↑+drive↑"]
-    colmap = {"DATA ctrl": "0.3", "DATA CRS": "k", "model ctrl": M.COND_COLOR["ctrl"],
-              "drive only": M.COND_COLOR["CRS"], "hetero only": "#8888CC", "coupling only": "#17a2b8",
-              "Δ↑ + drive↓ (a)": "#d4a017", "JOINT fit  Δ↑+drive↑": "#2ca02c"}
+             "JOINT fit  Δ↑+drive↑"]
+    colmap = {"DATA ctrl": M.COND_COLOR["ctrl"], "DATA CRS": M.COND_COLOR["CRS"],
+              "model ctrl": M.COND_COLOR["ctrl"], "drive only": M.COND_COLOR["CRS"],
+              "hetero only": "#8888CC", "coupling only": "#17a2b8",
+              "JOINT fit  Δ↑+drive↑": "#2ca02c"}
     short = {c: c.replace("  ", "\n").replace(" + ", "\n+").replace(" only", "\nonly") for c in order}
     axB = fig.add_subplot(gs[0, 1])
     for i, c in enumerate(order):
@@ -251,7 +252,7 @@ def main() -> None:
     plt.close(fig)
 
     # standalone: middle panel (dispersion) cleaned up for slides
-    fig, ax = plt.subplots(figsize=(14.5, 6.5))
+    fig, ax = plt.subplots(figsize=(13, 6.5))
     for i, c in enumerate(order):
         ax.bar(i, R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k",
                yerr=R[R.condition == c]["logsd_se"].iloc[0], capsize=5, error_kw=dict(lw=1.8))

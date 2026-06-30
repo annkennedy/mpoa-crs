@@ -230,9 +230,12 @@ def main() -> None:
     short = {c: c.replace("  ", "\n").replace(" + ", "\n+").replace(" only", "\nonly") for c in order}
     GAP_AT = 2   # blank x-slot between the ctrl group (DATA+model) and the CRS bars
     xpos = [i + (1 if i >= GAP_AT else 0) for i in range(len(order))]
+    # DATA bars get a thicker edge stroke than the model bars
+    edge_lw = {c: (3.0 if c.startswith("DATA") else 1.0) for c in order}
     axB = fig.add_subplot(gs[0, 1])
     for i, c in enumerate(order):
         axB.bar(xpos[i], R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k",
+                linewidth=edge_lw[c],
                 yerr=R[R.condition == c]["logsd_se"].iloc[0], capsize=4, error_kw=dict(lw=1.5))
     axB.axhline(tgt_logsd, color=M.COND_COLOR["CRS"], ls="--", lw=1.2, label="data CRS")
     axB.set_xticks(xpos); axB.set_xticklabels([short[c] for c in order], fontsize=14)
@@ -241,7 +244,8 @@ def main() -> None:
 
     axC = fig.add_subplot(gs[0, 2])
     for i, c in enumerate(order):
-        axC.bar(xpos[i], R[R.condition == c]["mean_hz"].iloc[0], color=colmap[c], edgecolor="k")
+        axC.bar(xpos[i], R[R.condition == c]["mean_hz"].iloc[0], color=colmap[c], edgecolor="k",
+                linewidth=edge_lw[c])
     axC.axhline(tgt_mean, color=M.COND_COLOR["CRS"], ls="--", lw=1.2, label="data CRS")
     axC.set_xticks(xpos); axC.set_xticklabels([short[c] for c in order], fontsize=14)
     axC.set_ylabel("mean rate (Hz)"); axC.set_title("Rate", fontweight="bold")
@@ -257,6 +261,7 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(13, 6.5))
     for i, c in enumerate(order):
         ax.bar(xpos[i], R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k",
+               linewidth=edge_lw[c],
                yerr=R[R.condition == c]["logsd_se"].iloc[0], capsize=5, error_kw=dict(lw=1.8))
     ax.axhline(tgt_logsd, color=M.COND_COLOR["CRS"], ls="--", lw=2.5, label="data CRS")
     ax.set_xticks(xpos)

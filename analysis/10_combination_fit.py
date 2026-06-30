@@ -50,6 +50,19 @@ def dist_stats(rates_hz):
     return dict(mean=r.mean(), logsd=np.log10(r).std(ddof=1), frac=len(r) / len(rates_hz))
 
 
+def boot_logsd_se(rates_hz, B=2000, seed=0):
+    """Bootstrap SE of the across-cell log-SD (resampling cells)."""
+    rng = np.random.RandomState(seed)
+    pos = rates_hz[rates_hz > 0]
+    if len(pos) < 3:
+        return np.nan
+    inc = np.log10(pos[pos > F0 * pos.mean()])
+    if len(inc) < 3:
+        return np.nan
+    return float(np.std([np.std(rng.choice(inc, len(inc), replace=True), ddof=1)
+                         for _ in range(B)], ddof=1))
+
+
 def simulate(eta_bar, Delta, J, N=700, T=700.0, dt=0.01, tau_s=1.0,
              transient=150.0, bin_w=2.0, seed=0):
     rng = np.random.RandomState(seed)
@@ -117,6 +130,7 @@ def main() -> None:
     # single-knob references (from 09's logic)
     eta_drive = optimize.brentq(lambda e: stats_of(e, Delta_C)[0] - tgt_mean, ETA_C, 500, xtol=1e-3)
     Delta_het = optimize.brentq(lambda D: stats_of(ETA_C, D)[0] - tgt_mean, Delta_C, 1e5, xtol=1e-1)
+    J_couple = optimize.brentq(lambda J: stats_of(ETA_C, Delta_C, J)[0] - tgt_mean, 0.0, 50.0, xtol=1e-4)
 
     # ---- (2) the two NAMED combos -------------------------------------
     # (a) Δ↑ + drive↓ (eta below ctrl): can it even reach the rate? find Δ at eta=0.4
@@ -134,18 +148,20 @@ def main() -> None:
         "model ctrl":          (ETA_C, Delta_C, 0.0),
         "drive only":          (eta_drive, Delta_C, 0.0),
         "hetero only":         (ETA_C, Delta_het, 0.0),
+        "coupling only":       (ETA_C, Delta_C, J_couple),
         "Δ↑ + drive↓ (a)":     (combo_a[0], combo_a[1], 0.0),
         "JOINT fit  Δ↑+drive↑":(eta_fit, Delta_fit, 0.0),
     }
     rows = [dict(condition="DATA ctrl", mean_hz=s_dctrl["mean"], logsd=s_dctrl["logsd"],
-                 mean_corr=0.0, pr_norm=0.99, eta=np.nan, Delta=np.nan),
+                 logsd_se=boot_logsd_se(d_ctrl), mean_corr=0.0, pr_norm=0.99, eta=np.nan, Delta=np.nan),
             dict(condition="DATA CRS", mean_hz=s_dcrs["mean"], logsd=s_dcrs["logsd"],
-                 mean_corr=-0.005, pr_norm=0.93, eta=np.nan, Delta=np.nan)]
+                 logsd_se=boot_logsd_se(d_crs), mean_corr=-0.005, pr_norm=0.93, eta=np.nan, Delta=np.nan)]
     for name, (e, D, J) in conds.items():
         m, ls, fr = stats_of(e, D, J)
+        se = boot_logsd_se(quenched_rates(e, D, J, seed=7))
         mc, pr = corr_and_pr(simulate(e, D, J, seed=3))
-        rows.append(dict(condition=name, mean_hz=m, logsd=ls, mean_corr=mc, pr_norm=pr,
-                         eta=e, Delta=D, frac_active=fr))
+        rows.append(dict(condition=name, mean_hz=m, logsd=ls, logsd_se=se, mean_corr=mc,
+                         pr_norm=pr, eta=e, Delta=D, frac_active=fr))
     R = pd.DataFrame(rows)
     cols = ["condition", "mean_hz", "logsd", "mean_corr", "pr_norm", "eta", "Delta"]
     print(R[cols].to_string(index=False, float_format=lambda x: f"{x:.3f}"))
@@ -205,15 +221,16 @@ def main() -> None:
     axA.legend(frameon=False, fontsize=16, loc="lower right")
 
     # (B,C) scorecard: log-SD and rate fold
-    order = ["DATA ctrl", "DATA CRS", "model ctrl", "drive only", "hetero only",
+    order = ["DATA ctrl", "DATA CRS", "model ctrl", "drive only", "hetero only", "coupling only",
              "Δ↑ + drive↓ (a)", "JOINT fit  Δ↑+drive↑"]
     colmap = {"DATA ctrl": "0.3", "DATA CRS": "k", "model ctrl": M.COND_COLOR["ctrl"],
-              "drive only": M.COND_COLOR["CRS"], "hetero only": "#8888CC",
+              "drive only": M.COND_COLOR["CRS"], "hetero only": "#8888CC", "coupling only": "#17a2b8",
               "Δ↑ + drive↓ (a)": "#d4a017", "JOINT fit  Δ↑+drive↑": "#2ca02c"}
     short = {c: c.replace("  ", "\n").replace(" + ", "\n+").replace(" only", "\nonly") for c in order}
     axB = fig.add_subplot(gs[0, 1])
     for i, c in enumerate(order):
-        axB.bar(i, R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k")
+        axB.bar(i, R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k",
+                yerr=R[R.condition == c]["logsd_se"].iloc[0], capsize=4, error_kw=dict(lw=1.5))
     axB.axhline(tgt_logsd, color=M.COND_COLOR["CRS"], ls="--", lw=1.2, label="data CRS")
     axB.set_xticks(range(len(order))); axB.set_xticklabels([short[c] for c in order], fontsize=14)
     axB.set_ylabel("across-cell log-SD"); axB.set_title("Dispersion", fontweight="bold")
@@ -234,12 +251,13 @@ def main() -> None:
     plt.close(fig)
 
     # standalone: middle panel (dispersion) cleaned up for slides
-    fig, ax = plt.subplots(figsize=(13, 6.5))
+    fig, ax = plt.subplots(figsize=(14.5, 6.5))
     for i, c in enumerate(order):
-        ax.bar(i, R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k")
+        ax.bar(i, R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k",
+               yerr=R[R.condition == c]["logsd_se"].iloc[0], capsize=5, error_kw=dict(lw=1.8))
     ax.axhline(tgt_logsd, color=M.COND_COLOR["CRS"], ls="--", lw=2.5, label="data CRS")
     ax.set_xticks(range(len(order)))
-    ax.set_xticklabels([short[c] for c in order], fontsize=15)
+    ax.set_xticklabels([short[c] for c in order], fontsize=14)
     ax.set_ylabel("across-cell\nlog-SD")
     ax.legend(frameon=False, loc="upper right")
     fig.tight_layout()

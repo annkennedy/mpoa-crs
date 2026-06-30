@@ -221,27 +221,29 @@ def main() -> None:
     axA.legend(frameon=False, fontsize=16, loc="lower right")
 
     # (B,C) scorecard: log-SD and rate fold
-    order = ["DATA ctrl", "DATA CRS", "model ctrl", "drive only", "hetero only", "coupling only",
+    order = ["DATA ctrl", "model ctrl", "DATA CRS", "drive only", "hetero only", "coupling only",
              "JOINT fit  Δ↑+drive↑"]
     colmap = {"DATA ctrl": M.COND_COLOR["ctrl"], "DATA CRS": M.COND_COLOR["CRS"],
               "model ctrl": "#4C72B0", "drive only": "#DD8452",
               "hetero only": "#8888CC", "coupling only": "#17a2b8",
               "JOINT fit  Δ↑+drive↑": "#2ca02c"}
     short = {c: c.replace("  ", "\n").replace(" + ", "\n+").replace(" only", "\nonly") for c in order}
+    GAP_AT = 2   # blank x-slot between the ctrl group (DATA+model) and the CRS bars
+    xpos = [i + (1 if i >= GAP_AT else 0) for i in range(len(order))]
     axB = fig.add_subplot(gs[0, 1])
     for i, c in enumerate(order):
-        axB.bar(i, R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k",
+        axB.bar(xpos[i], R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k",
                 yerr=R[R.condition == c]["logsd_se"].iloc[0], capsize=4, error_kw=dict(lw=1.5))
     axB.axhline(tgt_logsd, color=M.COND_COLOR["CRS"], ls="--", lw=1.2, label="data CRS")
-    axB.set_xticks(range(len(order))); axB.set_xticklabels([short[c] for c in order], fontsize=14)
+    axB.set_xticks(xpos); axB.set_xticklabels([short[c] for c in order], fontsize=14)
     axB.set_ylabel("across-cell log-SD"); axB.set_title("Dispersion", fontweight="bold")
     axB.legend(frameon=False, fontsize=16)
 
     axC = fig.add_subplot(gs[0, 2])
     for i, c in enumerate(order):
-        axC.bar(i, R[R.condition == c]["mean_hz"].iloc[0], color=colmap[c], edgecolor="k")
+        axC.bar(xpos[i], R[R.condition == c]["mean_hz"].iloc[0], color=colmap[c], edgecolor="k")
     axC.axhline(tgt_mean, color=M.COND_COLOR["CRS"], ls="--", lw=1.2, label="data CRS")
-    axC.set_xticks(range(len(order))); axC.set_xticklabels([short[c] for c in order], fontsize=14)
+    axC.set_xticks(xpos); axC.set_xticklabels([short[c] for c in order], fontsize=14)
     axC.set_ylabel("mean rate (Hz)"); axC.set_title("Rate", fontweight="bold")
     axC.legend(frameon=False, fontsize=16)
 
@@ -254,10 +256,10 @@ def main() -> None:
     # standalone: middle panel (dispersion) cleaned up for slides
     fig, ax = plt.subplots(figsize=(13, 6.5))
     for i, c in enumerate(order):
-        ax.bar(i, R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k",
+        ax.bar(xpos[i], R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k",
                yerr=R[R.condition == c]["logsd_se"].iloc[0], capsize=5, error_kw=dict(lw=1.8))
     ax.axhline(tgt_logsd, color=M.COND_COLOR["CRS"], ls="--", lw=2.5, label="data CRS")
-    ax.set_xticks(range(len(order)))
+    ax.set_xticks(xpos)
     ax.set_xticklabels([short[c] for c in order], fontsize=14)
     ax.set_ylabel("across-cell\nlog-SD")
     ax.legend(frameon=False, loc="upper right")

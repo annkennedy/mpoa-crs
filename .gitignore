@@ -12,3 +12,7 @@ wheels/
 # OS / editor cruft
 Thumbs.db
 .DS_Store
+
+# Removed from the repo (kept locally)
+figures/
+HANDOFF.md

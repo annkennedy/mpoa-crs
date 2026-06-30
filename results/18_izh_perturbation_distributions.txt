@@ -1,0 +1,7 @@
+condition           mean(Hz)   SD(Hz)   logSD   frac_active
+DATA ctrl              3.48    2.52   0.380
+DATA CRS              13.39    7.00   0.241
+ctrl (baseline)        3.59    3.49   0.408  0.65
+drive ↑               11.70   10.82   0.543  0.86
+E-E coupling ↑        14.76   14.10   0.558  0.86
+heterogeneity ↑       12.62   14.23   0.583  0.53

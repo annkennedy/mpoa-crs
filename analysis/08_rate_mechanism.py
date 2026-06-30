@@ -47,6 +47,21 @@ def rate_trend(t):
     return slope / c.mean()          # fractional change per second
 
 
+def sig_bracket(ax, x1, x2, p, ytop, h=0.012):
+    """ctrl-vs-CRS significance bracket over bars x1..x2 at height ytop."""
+    ax.plot([x1, x1, x2, x2], [ytop, ytop + h, ytop + h, ytop], color="k", lw=1.5)
+    star = "n.s." if p >= 0.05 else "***" if p < 0.001 else "**" if p < 0.01 else "*"
+    ax.text((x1 + x2) / 2, ytop + h, f"{star}  p={p:.3f}", ha="center", va="bottom", fontsize=16)
+
+
+def dispersion_brackets(ax, shape, levene_p):
+    """Levene ctrl-vs-CRS brackets on the across-cell dispersion bars."""
+    for ct, (x1, x2) in [("vglut2", (0, 1)), ("vgat", (2, 3))]:
+        ytop = max(shape[M.ORDER[x1]]["logsd"] + shape[M.ORDER[x1]]["logsd_se"],
+                   shape[M.ORDER[x2]]["logsd"] + shape[M.ORDER[x2]]["logsd_se"]) + 0.03
+        sig_bracket(ax, x1, x2, levene_p[ct], ytop)
+
+
 def main() -> None:
     rows = []
     for ds in M.DATASETS:
@@ -75,6 +90,13 @@ def main() -> None:
         d = shape[lbl]
         lines.append(f"  {lbl:12s} {d['mean']:5.2f} {d['sd']:5.2f} {d['cv']:5.2f} "
                      f"{d['logsd']:5.3f} {d['skew']:+5.2f}")
+
+    # equality-of-dispersion test (ctrl vs CRS log-rate variance) per cell type
+    levene_p = {}
+    for ct in ["vglut2", "vgat"]:
+        x = C[(C.celltype == ct) & (C.condition == "ctrl")].lograte
+        y = C[(C.celltype == ct) & (C.condition == "CRS")].lograte
+        levene_p[ct] = stats.levene(x, y, center="median")[1]
 
     # shift vs broaden test (vglut2 ctrl vs CRS): equality of log-rate variance
     a = C[(C.celltype == "vglut2") & (C.condition == "ctrl")].lograte
@@ -143,6 +165,8 @@ def main() -> None:
         ax.bar(i, shape[lbl]["logsd"], color=M.COND_COLOR[lbl.split()[1]],
                edgecolor="k", hatch=M.CELLTYPE_HATCH[lbl.split()[0]],
                yerr=shape[lbl]["logsd_se"], capsize=6, error_kw=dict(lw=1.8))
+    dispersion_brackets(ax, shape, levene_p)
+    ax.set_ylim(0, 0.52)
     ax.set_xticks(range(len(M.ORDER)))
     ax.set_xticklabels([l.replace(" ", "\n") for l in M.ORDER])
     ax.set_ylabel("SD of log10(rate) across cells")
@@ -177,6 +201,8 @@ def main() -> None:
         ax.bar(i, shape[lbl]["logsd"], color=M.COND_COLOR[lbl.split()[1]],
                edgecolor="k", hatch=M.CELLTYPE_HATCH[lbl.split()[0]],
                yerr=shape[lbl]["logsd_se"], capsize=6, error_kw=dict(lw=1.8))
+    dispersion_brackets(ax, shape, levene_p)
+    ax.set_ylim(0, 0.52)
     ax.set_xticks(range(len(M.ORDER)))
     ax.set_xticklabels([l.replace(" ", "\n") for l in M.ORDER])
     ax.set_ylabel("SD of log10(rate) across cells")

@@ -16,7 +16,6 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.stats import gaussian_kde
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import mpoa as M
@@ -97,18 +96,27 @@ def main():
 
     # --- three single perturbations, each tuned toward the CRS mean rate ---
     print("drive (Iext_E) toward CRS:")
-    iE1, r_drive = tune(lambda v: with_iextE(ctrl, v), np.linspace(iE0 + 8, iE0 + 70, 7), tgt_s)
+    iE1, _ = tune(lambda v: with_iextE(ctrl, v), np.linspace(iE0 + 8, iE0 + 70, 7), tgt_s)
     print("E-E coupling (W_EE) toward CRS:")
-    wEE, r_coup = tune(lambda s: mod(ctrl, W_EE=base["W_EE"] * s),
-                       np.array([1.1, 1.2, 1.3, 1.4, 1.45, 1.5]), tgt_s)
+    wEE, _ = tune(lambda s: mod(ctrl, W_EE=base["W_EE"] * s),
+                  np.array([1.1, 1.2, 1.3, 1.4, 1.45, 1.5]), tgt_s)
     print("threshold heterogeneity (Delta_vt) toward CRS:")
-    dvt, r_het = tune(lambda d: mod(ctrl, Delta_vt=d),
-                      np.array([dvt0 + 2, dvt0 + 4, dvt0 + 6, dvt0 + 9, dvt0 + 13, dvt0 + 18]), tgt_s)
+    dvt, _ = tune(lambda d: mod(ctrl, Delta_vt=d),
+                  np.array([dvt0 + 2, dvt0 + 4, dvt0 + 6, dvt0 + 9, dvt0 + 13, dvt0 + 18]), tgt_s)
 
-    conds = [("ctrl (baseline)", r_ctrl, "#555555"),
-             ("drive ↑", r_drive, M.COND_COLOR["CRS"]),
-             ("E-E coupling ↑", r_coup, "#55A868"),
-             ("heterogeneity ↑", r_het, "#8888CC")]
+    # pool many neurons across seeds (same regime, different draws) for smooth histograms
+    N_SEEDS = 8
+    finals = [("ctrl (baseline)", ctrl, "#555555"),
+              ("drive ↑", with_iextE(ctrl, iE1), M.COND_COLOR["CRS"]),
+              ("E-E coupling ↑", mod(ctrl, W_EE=base["W_EE"] * wEE), "#55A868"),
+              ("heterogeneity ↑", mod(ctrl, Delta_vt=dvt), "#8888CC")]
+
+    def pooled(p):
+        out = [r for sd in range(N_SEEDS) for r, ra in [rates(p, seed=sd)] if not ra]
+        return np.concatenate(out)
+
+    conds = [(name, pooled(p), col) for name, p, col in finals]
+    print(f"\npooled {N_SEEDS} seeds -> ~{len(conds[0][1])} neurons/condition")
 
     lines = [f"{'condition':18s}  mean(Hz)   SD(Hz)   logSD   frac_active",
              f"{'DATA ctrl':18s}  {tgt_c:7.2f}  {d_ctrl.std(ddof=1):6.2f}  "
@@ -126,22 +134,26 @@ def main():
     # ===================== figure =====================
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(20, 7))
 
-    # (A) rate distributions — smooth KDE over log10(rate) (clean on a log axis)
-    xg = np.linspace(np.log10(FLOOR), np.log10(80), 250)
-    dmax = 0.0
+    # (A) rate distributions — histogram over the pooled neurons. Rates are dithered
+    # by ±half a spike count to remove the finite-window quantisation comb at low rates.
+    rng_d = np.random.RandomState(0)
+    bins = np.logspace(np.log10(FLOOR), np.log10(80), 40)
+    cen = np.sqrt(bins[:-1] * bins[1:])
+    hmax = 0.0
     for name, r, col in conds:
-        dens = gaussian_kde(np.log10(r[r > FLOOR]))(xg)
-        dmax = max(dmax, dens.max())
-        axA.plot(10 ** xg, dens, color=col, lw=3, label=name)
-    # data shown as a rug of cells along the bottom
-    axA.plot(d_ctrl, np.full(len(d_ctrl), -0.05 * dmax), "o", color=M.COND_COLOR["ctrl"],
+        rd = r + (rng_d.rand(len(r)) - 0.5) / DUR
+        h, _ = np.histogram(rd[rd > FLOOR], bins=bins)
+        h = h / h.sum()
+        hmax = max(hmax, h.max())
+        axA.step(cen, h, where="mid", color=col, lw=2.5, label=name)
+    axA.plot(d_ctrl, np.full(len(d_ctrl), -0.05 * hmax), "o", color=M.COND_COLOR["ctrl"],
              mec="k", ms=10, label="data ctrl", clip_on=False, zorder=5)
-    axA.plot(d_crs, np.full(len(d_crs), -0.11 * dmax), "o", color=M.COND_COLOR["CRS"],
+    axA.plot(d_crs, np.full(len(d_crs), -0.11 * hmax), "o", color=M.COND_COLOR["CRS"],
              mec="k", ms=10, label="data CRS", clip_on=False, zorder=5)
     axA.axhline(0, color="0.7", lw=0.8)
     axA.set_xscale("log"); axA.set_xlabel("firing rate (Hz)")
-    axA.set_ylabel("density (per log10 Hz)")
-    axA.set_ylim(-0.16 * dmax, dmax * 1.05)
+    axA.set_ylabel("probability")
+    axA.set_ylim(-0.15 * hmax, hmax * 1.05)
     axA.legend(frameon=False, fontsize=16)
 
     # (B) mean vs variance trajectory

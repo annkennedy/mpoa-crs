@@ -63,11 +63,15 @@ def main() -> None:
     lines = ["Across-cell tagged firing-rate distribution (10 cells/group):",
              "  group        mean   SD    CV   logSD  skew"]
     shape = {}
+    rng = np.random.RandomState(0)
     for lbl in M.ORDER:
         s = C[C.group == lbl].rate
         ls = C[C.group == lbl].lograte
+        lv = ls.values
+        boot = np.array([np.std(rng.choice(lv, len(lv), replace=True), ddof=1)
+                         for _ in range(4000)])   # bootstrap SE of across-cell log-SD
         shape[lbl] = dict(mean=s.mean(), sd=s.std(ddof=1), cv=s.std(ddof=1)/s.mean(),
-                          logsd=ls.std(ddof=1), skew=stats.skew(s))
+                          logsd=ls.std(ddof=1), logsd_se=boot.std(ddof=1), skew=stats.skew(s))
         d = shape[lbl]
         lines.append(f"  {lbl:12s} {d['mean']:5.2f} {d['sd']:5.2f} {d['cv']:5.2f} "
                      f"{d['logsd']:5.3f} {d['skew']:+5.2f}")
@@ -137,7 +141,8 @@ def main() -> None:
     ax = axes[1]
     for i, lbl in enumerate(M.ORDER):
         ax.bar(i, shape[lbl]["logsd"], color=M.COND_COLOR[lbl.split()[1]],
-               edgecolor="k", hatch=M.CELLTYPE_HATCH[lbl.split()[0]])
+               edgecolor="k", hatch=M.CELLTYPE_HATCH[lbl.split()[0]],
+               yerr=shape[lbl]["logsd_se"], capsize=6, error_kw=dict(lw=1.8))
     ax.set_xticks(range(len(M.ORDER)))
     ax.set_xticklabels([l.replace(" ", "\n") for l in M.ORDER])
     ax.set_ylabel("SD of log10(rate) across cells")
@@ -170,7 +175,8 @@ def main() -> None:
     fig2, ax = plt.subplots(figsize=(7.5, 6))
     for i, lbl in enumerate(M.ORDER):
         ax.bar(i, shape[lbl]["logsd"], color=M.COND_COLOR[lbl.split()[1]],
-               edgecolor="k", hatch=M.CELLTYPE_HATCH[lbl.split()[0]])
+               edgecolor="k", hatch=M.CELLTYPE_HATCH[lbl.split()[0]],
+               yerr=shape[lbl]["logsd_se"], capsize=6, error_kw=dict(lw=1.8))
     ax.set_xticks(range(len(M.ORDER)))
     ax.set_xticklabels([l.replace(" ", "\n") for l in M.ORDER])
     ax.set_ylabel("SD of log10(rate) across cells")

@@ -233,6 +233,19 @@ def main() -> None:
     M.savefig(fig, "10_combination_fit")
     plt.close(fig)
 
+    # standalone: middle panel (dispersion) cleaned up for slides
+    fig, ax = plt.subplots(figsize=(13, 6.5))
+    for i, c in enumerate(order):
+        ax.bar(i, R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k")
+    ax.axhline(tgt_logsd, color=M.COND_COLOR["CRS"], ls="--", lw=2.5, label="data CRS")
+    ax.set_xticks(range(len(order)))
+    ax.set_xticklabels([short[c] for c in order], fontsize=15)
+    ax.set_ylabel("across-cell\nlog-SD")
+    ax.legend(frameon=False, loc="upper right")
+    fig.tight_layout()
+    M.savefig(fig, "10_dispersion_combination")
+    plt.close(fig)
+
 
 if __name__ == "__main__":
     main()

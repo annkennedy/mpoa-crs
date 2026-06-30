@@ -16,6 +16,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.stats import gaussian_kde
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import mpoa as M
@@ -125,17 +126,22 @@ def main():
     # ===================== figure =====================
     fig, (axA, axB) = plt.subplots(1, 2, figsize=(20, 7))
 
-    # (A) rate distributions
-    bins = np.logspace(np.log10(FLOOR), np.log10(80), 30)
-    cen = np.sqrt(bins[:-1] * bins[1:])
+    # (A) rate distributions — smooth KDE over log10(rate) (clean on a log axis)
+    xg = np.linspace(np.log10(FLOOR), np.log10(80), 250)
+    dmax = 0.0
     for name, r, col in conds:
-        rr = r[r > FLOOR]; h, _ = np.histogram(rr, bins=bins); h = h / h.sum()
-        axA.step(cen, h, where="mid", color=col, lw=3, label=name)
-    axA.scatter(d_ctrl, np.full(len(d_ctrl), -0.012), marker="o", color=M.COND_COLOR["ctrl"],
-                edgecolors="k", s=55, label="data ctrl", clip_on=False, zorder=5)
-    axA.scatter(d_crs, np.full(len(d_crs), -0.03), marker="o", color=M.COND_COLOR["CRS"],
-                edgecolors="k", s=55, label="data CRS", clip_on=False, zorder=5)
-    axA.set_xscale("log"); axA.set_xlabel("firing rate (Hz)"); axA.set_ylabel("probability")
+        dens = gaussian_kde(np.log10(r[r > FLOOR]))(xg)
+        dmax = max(dmax, dens.max())
+        axA.plot(10 ** xg, dens, color=col, lw=3, label=name)
+    # data shown as a rug of cells along the bottom
+    axA.plot(d_ctrl, np.full(len(d_ctrl), -0.05 * dmax), "o", color=M.COND_COLOR["ctrl"],
+             mec="k", ms=10, label="data ctrl", clip_on=False, zorder=5)
+    axA.plot(d_crs, np.full(len(d_crs), -0.11 * dmax), "o", color=M.COND_COLOR["CRS"],
+             mec="k", ms=10, label="data CRS", clip_on=False, zorder=5)
+    axA.axhline(0, color="0.7", lw=0.8)
+    axA.set_xscale("log"); axA.set_xlabel("firing rate (Hz)")
+    axA.set_ylabel("density (per log10 Hz)")
+    axA.set_ylim(-0.16 * dmax, dmax * 1.05)
     axA.legend(frameon=False, fontsize=16)
 
     # (B) mean vs variance trajectory

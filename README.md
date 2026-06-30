@@ -7,9 +7,10 @@ models of the result.
 
 ## Data
 
-Four ~60 s recordings, one per cell of a 2×2 design (cell type × condition):
+Four ~60 s recordings in `sample_data/`, one per cell of a 2×2 design
+(cell type × condition):
 
-| file | line | condition | animal |
+| file (in `sample_data/`) | line | condition | animal |
 |------|------|-----------|--------|
 | `vglut2_ctrl_GZ047.csv` | Vglut2-Cre::Ai27 (excitatory) | ctrl | GZ047 |
 | `vglut2_CRS_GZ112.csv`  | Vglut2-Cre::Ai27 (excitatory) | CRS  | GZ112 |
@@ -51,6 +52,7 @@ from an animal effect.
 ## Layout
 
 ```
+sample_data/         the four recordings (.csv) and per-file metadata (.json)
 src/
   mpoa.py            data loaders and spike-train metrics
   ei_net.py          sparse balanced E-I Izhikevich spiking network

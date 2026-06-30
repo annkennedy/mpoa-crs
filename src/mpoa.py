@@ -23,6 +23,7 @@ import pandas as pd
 # Paths & dataset registry
 # ---------------------------------------------------------------------------
 ROOT = Path(__file__).resolve().parent.parent
+DATADIR = ROOT / "sample_data"
 FIGDIR = ROOT / "figures"
 RESDIR = ROOT / "results"
 FIGDIR.mkdir(exist_ok=True)
@@ -48,7 +49,7 @@ class Dataset:
 
 def _discover() -> list[Dataset]:
     out = []
-    for csv in sorted(ROOT.glob("vg*_*.csv")):
+    for csv in sorted(DATADIR.glob("vg*_*.csv")):
         stem = csv.stem                       # e.g. vglut2_CRS_GZ112
         celltype, condition, animal = stem.split("_")
         meta_path = csv.with_name(f"{stem}_metadata.json")

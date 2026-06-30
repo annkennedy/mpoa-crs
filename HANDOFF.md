@@ -7,8 +7,9 @@ in `lab_notebook.md`; this file is the executive version.*
 
 ## 1. The dataset (what's on disk)
 
-Four ~60 s extracellular recordings from mouse **MPOA** (medial preoptic area),
-16-ch optrode, Open Ephys. A clean **2 × 2 design, one animal per cell**:
+Four ~60 s extracellular recordings (in `sample_data/`) from mouse **MPOA**
+(medial preoptic area), 16-ch optrode, Open Ephys. A clean **2 × 2 design, one
+animal per cell**:
 
 | file | cell type (line) | condition | animal |
 |------|------------------|-----------|--------|

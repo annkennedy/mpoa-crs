@@ -216,6 +216,26 @@ def main():
     M.savefig(fig, "13_izhikevich_fit")
     plt.close(fig)
 
+    # standalone: across-cell rate distributions for the final Izhikevich model
+    # (analogue of 09_rate_distributions; model = ctrl and CRS=drive↑, vs data)
+    fig2, ax = plt.subplots(figsize=(9.5, 6))
+    bins = np.logspace(np.log10(0.3), np.log10(60), 30)
+    cen = np.sqrt(bins[:-1] * bins[1:])
+    crs_rate = sim_pop(Ie_drive, Dv_c, sg_c, seed=1)[0]
+    for nm, rate, col in [("model ctrl", rc, M.COND_COLOR["ctrl"]),
+                          ("model CRS (drive↑)", crs_rate, M.COND_COLOR["CRS"])]:
+        r = rate[rate > 0.3]; h, _ = np.histogram(r, bins=bins); h = h / h.sum()
+        ax.step(cen, h, where="mid", color=col, lw=3, label=nm)
+    ax.scatter(d_ctrl, np.full(len(d_ctrl), -0.012), marker="o", color=M.COND_COLOR["ctrl"],
+               edgecolors="k", s=55, label="data ctrl", clip_on=False, zorder=5)
+    ax.scatter(d_crs, np.full(len(d_crs), -0.03), marker="o", color=M.COND_COLOR["CRS"],
+               edgecolors="k", s=55, label="data CRS", clip_on=False, zorder=5)
+    ax.set_xscale("log"); ax.set_xlabel("firing rate (Hz)"); ax.set_ylabel("probability")
+    ax.legend(frameon=False, fontsize=16)
+    fig2.tight_layout()
+    M.savefig(fig2, "13_rate_distributions")
+    plt.close(fig2)
+
 
 if __name__ == "__main__":
     main()

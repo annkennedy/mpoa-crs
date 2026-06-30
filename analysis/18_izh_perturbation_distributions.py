@@ -153,8 +153,8 @@ def main():
     axA.axhline(0, color="0.7", lw=0.8)
     axA.set_xscale("log"); axA.set_xlabel("firing rate (Hz)")
     axA.set_ylabel("probability")
-    axA.set_ylim(-0.15 * hmax, hmax * 1.05)
-    axA.legend(frameon=False, fontsize=16)
+    axA.set_ylim(-0.15 * hmax, hmax * 1.5)
+    axA.legend(frameon=False, fontsize=16, loc="upper left", ncol=2)
 
     # (B) mean vs variance trajectory
     for name, r, col in conds:

@@ -312,6 +312,19 @@ def main() -> None:
              ha="center", fontsize=17, style="italic", wrap=True)
     fig.tight_layout(rect=(0, 0, 1, 0.95)); M.savefig(fig, "09_mechanism_scorecard"); plt.close(fig)
 
+    # standalone: left panel (across-cell log-SD) cleaned up for slides
+    fig, ax = plt.subplots(figsize=(10, 6.5))
+    vals = [full[full.condition == c]["logsd"].iloc[0] for c in order]
+    ax.bar(range(len(order)), vals, color=[colmap[c] for c in order], edgecolor="k")
+    ax.axhline(data_crs["logsd"], color=M.COND_COLOR["CRS"], ls="--", lw=2.5, label="data CRS")
+    ax.set_xticks(range(len(order)))
+    ax.set_xticklabels([c.replace(" ", "\n") for c in order])
+    ax.set_ylabel("across-cell\nlog-SD")
+    ax.legend(frameon=False, loc="upper right")
+    fig.tight_layout()
+    M.savefig(fig, "09_scorecard_dispersion")
+    plt.close(fig)
+
 
 if __name__ == "__main__":
     main()

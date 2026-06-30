@@ -224,7 +224,7 @@ def main() -> None:
     order = ["DATA ctrl", "DATA CRS", "model ctrl", "drive only", "hetero only", "coupling only",
              "JOINT fit  Δ↑+drive↑"]
     colmap = {"DATA ctrl": M.COND_COLOR["ctrl"], "DATA CRS": M.COND_COLOR["CRS"],
-              "model ctrl": M.COND_COLOR["ctrl"], "drive only": M.COND_COLOR["CRS"],
+              "model ctrl": "#4C72B0", "drive only": "#DD8452",
               "hetero only": "#8888CC", "coupling only": "#17a2b8",
               "JOINT fit  Δ↑+drive↑": "#2ca02c"}
     short = {c: c.replace("  ", "\n").replace(" + ", "\n+").replace(" only", "\nonly") for c in order}

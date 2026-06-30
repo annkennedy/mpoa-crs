@@ -21,38 +21,49 @@ def mwu(a, b):
 
 
 def strip_box(ax, cm, metric, ylabel, log=False):
-    """Strip + box of `metric` across the 4 groups, tagged vs nontagged."""
-    xpos = {lbl: i for i, lbl in enumerate(M.ORDER)}
-    for tag, dx, mk in [("tagged", -0.18, "o"), ("nontagged", 0.18, "^")]:
-        for lbl in M.ORDER:
-            vals = cm[(cm.group == lbl) & (cm.tag == tag)][metric].dropna()
-            x = xpos[lbl] + dx
-            jit = (np.random.RandomState(0).rand(len(vals)) - 0.5) * 0.12
-            face = M.COND_COLOR[lbl.split()[1]] if tag == "tagged" else "white"
-            edge = M.COND_COLOR[lbl.split()[1]]
-            ax.scatter(np.full(len(vals), x) + jit, vals, s=26, marker=mk,
-                       facecolors=face, edgecolors=edge, linewidths=1.1,
-                       alpha=0.9, zorder=3)
-            ax.hlines(np.median(vals), x - 0.13, x + 0.13, color="k", lw=2, zorder=4)
+    """Per-cell strip of `metric` across the 4 tagged groups (grey ctrl / red CRS)."""
+    t = cm[cm.tag == "tagged"]
+    rng = np.random.RandomState(0)
+    for i, lbl in enumerate(M.ORDER):
+        vals = t[t.group == lbl][metric].dropna()
+        jit = (rng.rand(len(vals)) - 0.5) * 0.18
+        ax.scatter(np.full(len(vals), i) + jit, vals, s=36,
+                   marker=M.CELLTYPE_MARKER[lbl.split()[0]],
+                   color=M.COND_COLOR[lbl.split()[1]], edgecolors="k", linewidths=0.5,
+                   alpha=0.9, zorder=3)
+        ax.hlines(np.median(vals), i - 0.18, i + 0.18, color="k", lw=2.4, zorder=4)
     ax.set_xticks(range(len(M.ORDER)))
-    ax.set_xticklabels(M.ORDER)
+    ax.set_xticklabels([l.replace(" ", "\n") for l in M.ORDER])
     ax.set_ylabel(ylabel)
     if log:
         ax.set_yscale("log")
-    # legend proxies
-    ax.scatter([], [], marker="o", facecolors="k", edgecolors="k", label="tagged")
-    ax.scatter([], [], marker="^", facecolors="white", edgecolors="k", label="nontagged")
-    ax.legend(frameon=False, fontsize=9, loc="upper left")
+
+
+def sig_bracket(ax, x1, x2, p, ytop, drop=1.12):
+    """Draw a ctrl-vs-CRS bracket (x1..x2) at height `ytop` with p-value (log-safe)."""
+    ax.plot([x1, x1, x2, x2], [ytop / drop, ytop, ytop, ytop / drop],
+            color="k", lw=1.2, clip_on=False)
+    star = "n.s." if p >= 0.05 else "***" if p < 0.001 else "**" if p < 0.01 else "*"
+    ax.text((x1 + x2) / 2, ytop, f"{star}  p={p:.3f}", ha="center", va="bottom", fontsize=18)
 
 
 def main() -> None:
     cm = M.cell_metrics()
 
-    # ---------- figure: rate strip/box across groups -------------------
-    fig, ax = plt.subplots(figsize=(9, 5.5))
+    tagged = cm[cm.tag == "tagged"]
+
+    # ---------- figure: tagged rate strip across groups, ctrl-vs-CRS stats ----
+    fig, ax = plt.subplots(figsize=(10.80, 7.43))
     strip_box(ax, cm, "rate_hz", "firing rate (Hz)", log=True)
-    ax.set_title("Per-cell firing rate by group\n(filled = tagged / Cre+, open = nontagged neighbours)",
-                 fontweight="bold")
+    overall_max = tagged.rate_hz.max()
+    for ct, (x1, x2) in [("vglut2", (0, 1)), ("vgat", (2, 3))]:
+        a = tagged[(tagged.celltype == ct) & (tagged.condition == "ctrl")].rate_hz
+        b = tagged[(tagged.celltype == ct) & (tagged.condition == "CRS")].rate_hz
+        _, p, _ = mwu(a, b)
+        sig_bracket(ax, x1, x2, p, ytop=max(a.max(), b.max()) * 1.35)
+    ax.set_ylim(top=overall_max * 3)
+    ax.set_title("Per-cell tagged firing rate by group\n(grey = ctrl, red = CRS; "
+                 "circle = vglut2, triangle = vgat)", fontweight="bold")
     fig.tight_layout()
     M.savefig(fig, "02_firing_rate_by_group")
     plt.close(fig)
@@ -60,7 +71,6 @@ def main() -> None:
     # ---------- stats: tagged ctrl vs CRS, within each cell type --------
     print("\n=== TAGGED cells: ctrl vs CRS (Mann-Whitney U) ===")
     lines = []
-    tagged = cm[cm.tag == "tagged"]
     for ct in ["vglut2", "vgat"]:
         a = tagged[(tagged.celltype == ct) & (tagged.condition == "ctrl")].rate_hz
         b = tagged[(tagged.celltype == ct) & (tagged.condition == "CRS")].rate_hz
@@ -83,7 +93,7 @@ def main() -> None:
         lines.append(msg)
 
     # ---------- 2x2 interaction plot (tagged) --------------------------
-    fig, ax = plt.subplots(figsize=(6.5, 5))
+    fig, ax = plt.subplots(figsize=(8.78, 6.75))
     for ct, off in [("vglut2", -0.04), ("vgat", 0.04)]:
         meds, q1, q3 = [], [], []
         for cond in ["ctrl", "CRS"]:
@@ -92,8 +102,10 @@ def main() -> None:
         xs = np.array([0, 1]) + off
         ax.errorbar(xs, meds,
                     yerr=[np.array(meds) - q1, np.array(q3) - np.array(meds)],
-                    marker="o", ms=10, lw=2.5, capsize=5,
-                    color=M.CELLTYPE_COLOR[ct], label=ct)
+                    lw=2.5, capsize=5, color="0.2", ls=M.CELLTYPE_LS[ct], label=ct, zorder=2)
+        ax.scatter(xs, meds, s=90, marker=M.CELLTYPE_MARKER[ct], zorder=3,
+                   edgecolors="0.2", linewidths=1.2,
+                   color=[M.COND_COLOR["ctrl"], M.COND_COLOR["CRS"]])
     ax.set_xticks([0, 1]); ax.set_xticklabels(["ctrl", "CRS"])
     ax.set_ylabel("tagged firing rate (Hz)\nmedian ± IQR")
     ax.set_xlim(-0.4, 1.4)

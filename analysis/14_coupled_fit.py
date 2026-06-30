@@ -136,7 +136,7 @@ def main():
             floor = {"corrE": 0.01, "osc": 2.0}.get(s, 1e-6)
             val = (r[s] - b[s]) / 0.05 if s == "corrE" else np.log2((abs(r[s]) + floor) / (abs(b[s]) + floor))
             FC[i, j] = np.clip(val, -3, 3)
-    fig, ax = plt.subplots(figsize=(9.5, 6.5))
+    fig, ax = plt.subplots(figsize=(12.83, 8.78))
     im = ax.imshow(FC, cmap="RdBu_r", vmin=-3, vmax=3, aspect="auto")
     ax.set_xticks(range(len(sigs))); ax.set_xticklabels([disp[s] for s in sigs], rotation=25, ha="right")
     ax.set_yticks(range(len(names)))
@@ -144,7 +144,7 @@ def main():
     fig.colorbar(im, ax=ax, label="log2 change vs baseline (corr: Δ/0.05)")
     ax.set_title("Coupled E–I network: which intervention reproduces the CRS signature?\n"
                  "(✓MATCH = reaches ×3.8 rate while staying asynchronous & irregular)",
-                 fontweight="bold", fontsize=10)
+                 fontweight="bold", fontsize=20)
     fig.tight_layout(); M.savefig(fig, "14_coupled_fit_heatmap"); plt.close(fig)
 
 

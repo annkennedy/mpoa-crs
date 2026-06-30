@@ -32,7 +32,7 @@ def main() -> None:
     ds_by_label = {ds.label: ds for ds in M.DATASETS}
 
     # ---- correlation matrices (2x2), ordered nontagged|tagged ---------
-    fig, axes = plt.subplots(2, 2, figsize=(12, 11))
+    fig, axes = plt.subplots(2, 2, figsize=(16.20, 14.85))
     pair_stats = {}
     coupling_rows = []
     for ax, label in zip(axes.ravel(), M.ORDER):
@@ -66,13 +66,13 @@ def main() -> None:
             coupling_rows.append(dict(group=label, celltype=ds.celltype,
                                       condition=ds.condition, coupling=r))
     fig.suptitle(f"Pairwise spike-count correlations ({int(BIN_S*1000)} ms bins)",
-                 fontsize=13, fontweight="bold")
+                 fontsize=26, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     M.savefig(fig, "04_correlation_matrices")
     plt.close(fig)
 
     # ---- distributions of within-tagged pairwise correlations ----------
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(10.80, 6.75))
     lines = ["within-tagged pairwise correlation (median; ctrl vs CRS MWU):"]
     for i, label in enumerate(M.ORDER):
         v = pair_stats[label]
@@ -96,12 +96,13 @@ def main() -> None:
     # ---- population coupling summary ----------------------------------
     import pandas as pd
     cp = pd.DataFrame(coupling_rows)
-    fig, ax = plt.subplots(figsize=(7, 5))
+    fig, ax = plt.subplots(figsize=(9.45, 6.75))
     rng = np.random.RandomState(2)
     for i, label in enumerate(M.ORDER):
         v = cp[cp.group == label].coupling
         jit = (rng.rand(len(v)) - 0.5) * 0.2
         ax.scatter(np.full(len(v), i) + jit, v, s=40,
+                   marker=M.CELLTYPE_MARKER[label.split()[0]],
                    color=M.COND_COLOR[label.split()[1]], edgecolors="k", linewidths=0.4)
         ax.hlines(v.median(), i - 0.2, i + 0.2, color="k", lw=2.2)
     ax.set_xticks(range(len(M.ORDER)))

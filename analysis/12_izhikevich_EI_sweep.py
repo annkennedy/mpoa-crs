@@ -238,7 +238,7 @@ def main():
             if s == "corrE":   # signed: corr can flip sign
                 FC[i, j] = np.clip((v1 - v0) / 0.05, -3, 3)
 
-    fig, ax = plt.subplots(figsize=(9, 7))
+    fig, ax = plt.subplots(figsize=(12.15, 9.45))
     im = ax.imshow(FC, cmap="RdBu_r", vmin=-3, vmax=3, aspect="auto")
     ax.set_xticks(range(len(SIGS))); ax.set_xticklabels([disp[s] for s in SIGS], rotation=30, ha="right")
     ax.set_yticks(range(len(names))); ax.set_yticklabels(names)
@@ -246,11 +246,11 @@ def main():
         for j, s in enumerate(SIGS):
             pred = PRED[n][j]
             mark = "·" if pred == 0 else ("▲" if pred > 0 else "▼")
-            ax.text(j, i, mark, ha="center", va="center", fontsize=9, color="0.15")
+            ax.text(j, i, mark, ha="center", va="center", fontsize=18, color="0.15")
     fig.colorbar(im, ax=ax, label="log2 fold-change vs baseline  (corr: signed Δ/0.05)")
     ax.set_title("Dynamical signatures of parameter tweaks (Izhikevich E–I net)\n"
                  "colour = observed change · marker = predicted sign (▲up ▼down ·~)",
-                 fontweight="bold", fontsize=10)
+                 fontweight="bold", fontsize=20)
     fig.tight_layout(); M.savefig(fig, "12_signature_heatmap"); plt.close(fig)
 
     # ---- agreement of predicted vs observed sign ---------------------
@@ -274,7 +274,7 @@ def main():
     (M.RESDIR / "12_izhikevich_sweep.txt").write_text(txt + "\n")
 
     # ---- example dynamics: pop-rate PSD for 4 regimes ----------------
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(17.55, 6.21))
     for n, col in [("baseline", "k"), ("het Δ(v_t) ↓", "#C44E52"),
                    ("EE coupling ↑", "#DD8452"), ("adaptation τ ↑ (a↓)", "#4C72B0")]:
         rec = simulate(conds[n], seed=0)
@@ -287,7 +287,7 @@ def main():
     axes[0].set_title("Population activity (first 300 ms)", fontweight="bold")
     axes[1].set_xlabel("frequency (Hz)"); axes[1].set_ylabel("power")
     axes[1].set_title("E population-rate spectrum", fontweight="bold")
-    axes[1].legend(frameon=False, fontsize=8)
+    axes[1].legend(frameon=False, fontsize=16)
     fig.tight_layout(); M.savefig(fig, "12_example_dynamics"); plt.close(fig)
 
 

@@ -26,7 +26,7 @@ def main() -> None:
 
     # ---- 2x2 raster grid ----------------------------------------------
     ds_by_label = {ds.label: ds for ds in M.DATASETS}
-    fig, axes = plt.subplots(2, 2, figsize=(14, 9), sharex=True)
+    fig, axes = plt.subplots(2, 2, figsize=(18.90, 12.15), sharex=True)
     axes = axes.ravel()
 
     for ax, label in zip(axes, M.ORDER):
@@ -51,13 +51,13 @@ def main() -> None:
     for ax in axes[2:]:
         ax.set_xlabel("time (s)")
     fig.suptitle("MPOA single-unit rasters — tagged (black) vs nontagged (grey)",
-                 fontsize=13, fontweight="bold")
+                 fontsize=26, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.98))
     M.savefig(fig, "01_rasters_2x2")
     plt.close(fig)
 
     # ---- population-rate strips (1 s bins) -----------------------------
-    fig, axes = plt.subplots(2, 2, figsize=(14, 6), sharex=True, sharey=True)
+    fig, axes = plt.subplots(2, 2, figsize=(18.90, 8.10), sharex=True, sharey=True)
     axes = axes.ravel()
     for ax, label in zip(axes, M.ORDER):
         ds = ds_by_label[label]
@@ -69,13 +69,13 @@ def main() -> None:
             ax.plot(edges[:-1] + 0.5, counts / n_cells,
                     color=M.TAG_COLOR[tag], lw=1.4, label=tag)
         ax.set_title(label, color=M.COND_COLOR[ds.condition], fontweight="bold")
-        ax.legend(fontsize=8, frameon=False)
+        ax.legend(fontsize=16, frameon=False)
     for ax in axes[2:]:
         ax.set_xlabel("time (s)")
     for ax in (axes[0], axes[2]):
         ax.set_ylabel("rate (Hz/cell)")
     fig.suptitle("Population firing rate over time (1 s bins, per cell)",
-                 fontsize=13, fontweight="bold")
+                 fontsize=26, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     M.savefig(fig, "01_population_rate")
     plt.close(fig)

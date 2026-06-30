@@ -52,7 +52,7 @@ def data_targets():
 
 # ----------------------------------------------------------------------------- 16a
 def fig_constraints(D):
-    fig, axes = plt.subplots(1, 5, figsize=(15, 3.7))
+    fig, axes = plt.subplots(1, 5, figsize=(20.25, 5.00))
     panels = [
         ("mean rate (Hz)", D["rate"], f"×{D['rate'][1]/D['rate'][0]:.1f}  ↑", "rises ~4×"),
         ("across-cell\ndispersion (log-SD)", D["disp"][:2],
@@ -64,19 +64,19 @@ def fig_constraints(D):
     for ax, (title, (a, b), tag, sub) in zip(axes, panels):
         ax.bar([0, 1], [a, b], color=[CTRL, CRS], width=0.62, edgecolor="k", lw=0.8)
         ax.set_xticks([0, 1]); ax.set_xticklabels(["ctrl", "CRS"])
-        ax.set_title(title, fontsize=10.5, fontweight="bold")
+        ax.set_title(title, fontsize=21, fontweight="bold")
         top = max(a, b)
         for x, v in zip([0, 1], [a, b]):
-            ax.text(x, v + 0.03 * top, f"{v:.2f}", ha="center", va="bottom", fontsize=9)
+            ax.text(x, v + 0.03 * top, f"{v:.2f}", ha="center", va="bottom", fontsize=18)
         ax.set_ylim(0, top * 1.32 + 1e-6)
         ax.text(0.5, 0.93, tag, transform=ax.transAxes, ha="center", va="top",
-                fontsize=9, color="#222",
+                fontsize=18, color="#222",
                 bbox=dict(boxstyle="round,pad=0.3", fc="#FFF4D6", ec="#D9B65B"))
-        ax.text(0.5, -0.22, sub, transform=ax.transAxes, ha="center", fontsize=9.5,
+        ax.text(0.5, -0.22, sub, transform=ax.transAxes, ha="center", fontsize=19,
                 style="italic", color="#444")
         ax.spines[["top", "right"]].set_visible(False)
     fig.suptitle("What the model must reproduce — the 5 measured signatures (tagged Vglut2, ctrl→CRS)",
-                 fontsize=12.5, fontweight="bold")
+                 fontsize=25, fontweight="bold")
     fig.tight_layout(rect=(0, 0.02, 1, 0.93)); M.savefig(fig, "16a_model_constraints"); plt.close(fig)
 
 
@@ -95,32 +95,32 @@ def fig_screen():
         async_ = (r.osc <= osc0 * 2.5) and (r.corrE <= corr0 + 0.04)
         irreg = r.cvisi >= cv0 - 0.25
         rows.append((name, [reach, async_, irreg], r))
-    fig, ax = plt.subplots(figsize=(9.2, 5.4))
+    fig, ax = plt.subplots(figsize=(12.42, 7.29))
     n = len(rows)
     for i, (name, gv, r) in enumerate(rows):
         y = n - 1 - i
         passall = all(gv)
-        ax.text(-0.42, y, name, ha="right", va="center", fontsize=10.5,
+        ax.text(-0.42, y, name, ha="right", va="center", fontsize=21,
                 fontweight="bold" if passall else "normal",
                 color="#111" if passall else "#555")
         for j, ok in enumerate(gv):
             ax.scatter(j, y, s=560, marker="o",
                        color=(GOOD if ok else BAD), alpha=0.92, edgecolor="k", lw=0.8, zorder=3)
             ax.text(j, y, "✓" if ok else "✗", ha="center", va="center",
-                    color="white", fontsize=14, fontweight="bold", zorder=4)
+                    color="white", fontsize=28, fontweight="bold", zorder=4)
         verdict = "✓ MATCHES CRS" if passall else (
             f"max {r.rateE:.0f} Hz" if not gv[0] else "wrong dynamics")
-        ax.text(len(gates) - 0.42, y, verdict, ha="left", va="center", fontsize=10,
+        ax.text(len(gates) - 0.42, y, verdict, ha="left", va="center", fontsize=20,
                 color=GOOD if passall else "#999",
                 fontweight="bold" if passall else "normal")
-    ax.set_xticks(range(len(gates))); ax.set_xticklabels(gates, fontsize=10)
+    ax.set_xticks(range(len(gates))); ax.set_xticklabels(gates, fontsize=20)
     ax.set_xlim(-3.6, len(gates) + 1.3); ax.set_ylim(-0.6, n - 0.4)
     ax.set_yticks([]); ax.xaxis.tick_top()
     for sp in ax.spines.values():
         sp.set_visible(False)
     ax.set_title("Screening every rate-raising knob in the coupled E–I network\n"
                  "Only increased excitatory drive (or lowered threshold) passes all three gates",
-                 fontsize=12, fontweight="bold", pad=34)
+                 fontsize=24, fontweight="bold", pad=34)
     fig.tight_layout(); M.savefig(fig, "16b_mechanism_screen"); plt.close(fig)
 
 
@@ -128,7 +128,7 @@ def fig_screen():
 def fig_storyboard(D):
     S = pd.read_csv(M.RESDIR / "15_dispersion_coupling.csv")
     ratio, lo, hi = D["disp"][2], D["disp"][3], D["disp"][4]
-    fig = plt.figure(figsize=(14.5, 8.6))
+    fig = plt.figure(figsize=(19.58, 11.61))
     gs = fig.add_gridspec(2, 2, hspace=0.42, wspace=0.26, height_ratios=[1, 1])
 
     # (1) the rate jump + dispersion narrowing on the data
@@ -142,7 +142,7 @@ def fig_storyboard(D):
     ax1.set_xticks([0, 1]); ax1.set_xticklabels(["ctrl", "CRS"])
     ax1.set_ylabel("log10 firing rate (Hz)")
     ax1.set_title("① The data: rate ↑ ×3.8 AND\ndispersion narrows (0.38→0.24, p=0.01)",
-                  fontsize=11, fontweight="bold")
+                  fontsize=22, fontweight="bold")
     ax1.spines[["top", "right"]].set_visible(False)
 
     # (2) mechanism screen condensed: only drive/threshold reach rate w/o runaway
@@ -157,12 +157,12 @@ def fig_storyboard(D):
         if not ok:
             why = "✗ synchronises / runs away" if r.intervention in runaway else "✗ too weak"
             ax2.text(r.rateE + 0.3, r.intervention, why,
-                     va="center", fontsize=8, color="#999")
+                     va="center", fontsize=16, color="#999")
     ax2.axvline(D["rate"][1], color=CRS, ls="--", lw=1.8)
-    ax2.text(D["rate"][1], -0.7, "CRS target", color=CRS, fontsize=9, ha="center")
+    ax2.text(D["rate"][1], -0.7, "CRS target", color=CRS, fontsize=18, ha="center")
     ax2.set_xlabel("E-population rate reached (Hz)")
     ax2.set_title("② Only DRIVE↑ / THRESHOLD↓ reach the CRS rate\nin a controlled (non-synchronising) way",
-                  fontsize=11, fontweight="bold")
+                  fontsize=22, fontweight="bold")
     ax2.invert_yaxis(); ax2.spines[["top", "right"]].set_visible(False)
 
     # (3) dispersion narrowing pins coupling strength
@@ -172,27 +172,27 @@ def fig_storyboard(D):
     ax3.axhline(1.0, color="0.6", lw=1, ls=":")
     ax3.plot(S.ws, S.sd_ratio, "o-", color="#333", ms=7, lw=2)
     ax3.annotate("tight coupling\nPRESERVES dispersion", (1.0, S[S.ws == 1.0].sd_ratio.iloc[0]),
-                 xytext=(0.78, 0.92), fontsize=8.5, ha="center",
+                 xytext=(0.78, 0.92), fontsize=17, ha="center",
                  arrowprops=dict(arrowstyle="->", color="#666"))
     ax3.annotate("weak coupling\nreproduces narrowing", (0.1, S[S.ws == 0.1].sd_ratio.iloc[0]),
-                 xytext=(0.42, 0.66), fontsize=8.5, ha="center",
+                 xytext=(0.42, 0.66), fontsize=17, ha="center",
                  arrowprops=dict(arrowstyle="->", color="#666"))
     ax3.invert_xaxis()
     ax3.set_xlabel("recurrent coupling strength (×default)  →  weaker")
     ax3.set_ylabel("dispersion SD-ratio (CRS/ctrl)")
     ax3.set_title("③ The significant narrowing pins COUPLING:\nonly weak coupling matches the data",
-                  fontsize=11, fontweight="bold")
-    ax3.legend(frameon=False, fontsize=8.5, loc="lower left")
+                  fontsize=22, fontweight="bold")
+    ax3.legend(frameon=False, fontsize=17, loc="lower left")
     ax3.spines[["top", "right"]].set_visible(False)
 
     # (4) verdict text-graphic
     ax4 = fig.add_subplot(gs[1, 1]); ax4.axis("off")
     ax4.add_patch(FancyBboxPatch((0.02, 0.06), 0.96, 0.88, boxstyle="round,pad=0.02",
                                  fc="#F2F8F4", ec=GOOD, lw=2, transform=ax4.transAxes))
-    ax4.text(0.5, 0.88, "④  CONCLUSION", ha="center", fontsize=13, fontweight="bold",
+    ax4.text(0.5, 0.88, "④  CONCLUSION", ha="center", fontsize=26, fontweight="bold",
              color=GOOD, transform=ax4.transAxes)
     ax4.text(0.5, 0.76, "CRS = ↑ excitatory drive to Vglut2,\nin a weakly-coupled, fluctuation-driven regime",
-             ha="center", fontsize=11.5, fontweight="bold", transform=ax4.transAxes)
+             ha="center", fontsize=23, fontweight="bold", transform=ax4.transAxes)
     bullets = [
         "reproduces the ×3.8 rate increase",
         "reproduces the significant dispersion narrowing\n(off the compressive single-neuron f–I)",
@@ -202,11 +202,11 @@ def fig_storyboard(D):
     ]
     y = 0.62
     for b in bullets:
-        ax4.text(0.09, y, "✓", color=GOOD, fontsize=12, fontweight="bold", transform=ax4.transAxes)
-        ax4.text(0.16, y, b, fontsize=9.8, va="top", transform=ax4.transAxes)
+        ax4.text(0.09, y, "✓", color=GOOD, fontsize=24, fontweight="bold", transform=ax4.transAxes)
+        ax4.text(0.16, y, b, fontsize=19.6, va="top", transform=ax4.transAxes)
         y -= 0.115 + 0.03 * b.count("\n")
     fig.suptitle("Fitting the coupled E–I network to the MPOA CRS data — the full arc",
-                 fontsize=14, fontweight="bold")
+                 fontsize=28, fontweight="bold")
     M.savefig(fig, "16c_storyboard"); plt.close(fig)
 
 

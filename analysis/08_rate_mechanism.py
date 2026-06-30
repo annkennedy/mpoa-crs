@@ -110,7 +110,7 @@ def main() -> None:
     C.to_csv(M.RESDIR / "08_rate_mechanism_percell.csv", index=False)
 
     # ============ figure ==============================================
-    fig, axes = plt.subplots(1, 3, figsize=(16, 4.8))
+    fig, axes = plt.subplots(1, 3, figsize=(21.60, 6.48))
 
     # (1) vglut2 rate distributions: is CRS a scaled copy of ctrl?
     ax = axes[0]
@@ -118,8 +118,8 @@ def main() -> None:
     for i, cond in enumerate(["ctrl", "CRS"]):
         v = C[(C.celltype == "vglut2") & (C.condition == cond)].rate
         jit = (rng.rand(len(v)) - 0.5) * 0.15
-        ax.scatter(np.full(len(v), i) + jit, v, s=55, color=M.COND_COLOR[cond],
-                   edgecolors="k", linewidths=0.5, zorder=3)
+        ax.scatter(np.full(len(v), i) + jit, v, s=55, marker=M.CELLTYPE_MARKER["vglut2"],
+                   color=M.COND_COLOR[cond], edgecolors="k", linewidths=0.5, zorder=3)
         ax.hlines(v.median(), i - 0.18, i + 0.18, color="k", lw=2.2, zorder=4)
     # overlay ctrl scaled by the median fold-change (pure-gain prediction)
     vctrl = C[(C.celltype == "vglut2") & (C.condition == "ctrl")].rate
@@ -131,13 +131,13 @@ def main() -> None:
     ax.set_ylabel("tagged firing rate (Hz, log)")
     ax.set_title("vglut2: does CRS = scaled ctrl?\n(× matches ⇒ gain, not broadening)",
                  fontweight="bold")
-    ax.legend(frameon=False, fontsize=8, loc="lower right")
+    ax.legend(frameon=False, fontsize=16, loc="lower right")
 
     # (2) across-cell log-rate dispersion (Δv proxy) per group
     ax = axes[1]
     for i, lbl in enumerate(M.ORDER):
         ax.bar(i, shape[lbl]["logsd"], color=M.COND_COLOR[lbl.split()[1]],
-               edgecolor="k", hatch="" if lbl.startswith("vglut2") else "//")
+               edgecolor="k", hatch=M.CELLTYPE_HATCH[lbl.split()[0]])
     ax.set_xticks(range(len(M.ORDER)))
     ax.set_xticklabels([l.replace(" ", "\n") for l in M.ORDER])
     ax.set_ylabel("SD of log10(rate) across cells")
@@ -151,6 +151,7 @@ def main() -> None:
         v = C[C.group == lbl].lag1_isi.dropna()
         jit = (rng2.rand(len(v)) - 0.5) * 0.2
         ax.scatter(np.full(len(v), i) + jit, v, s=45,
+                   marker=M.CELLTYPE_MARKER[lbl.split()[0]],
                    color=M.COND_COLOR[lbl.split()[1]], edgecolors="k", linewidths=0.4)
         ax.hlines(v.median(), i - 0.2, i + 0.2, color="k", lw=2.2)
     ax.axhline(0, color="0.5", ls=":", lw=1.2)
@@ -160,10 +161,22 @@ def main() -> None:
     ax.set_title("Adaptation proxy\n(≈0 ⇒ renewal, no SFA signature)", fontweight="bold")
 
     fig.suptitle("Which mean-field knob raised the vglut2 rate? (tagged cells)",
-                 fontsize=13, fontweight="bold")
+                 fontsize=26, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     M.savefig(fig, "08_rate_mechanism")
     plt.close(fig)
+
+    # standalone: the centre panel (across-cell rate dispersion) as its own figure
+    fig2, ax = plt.subplots(figsize=(7.5, 6))
+    for i, lbl in enumerate(M.ORDER):
+        ax.bar(i, shape[lbl]["logsd"], color=M.COND_COLOR[lbl.split()[1]],
+               edgecolor="k", hatch=M.CELLTYPE_HATCH[lbl.split()[0]])
+    ax.set_xticks(range(len(M.ORDER)))
+    ax.set_xticklabels([l.replace(" ", "\n") for l in M.ORDER])
+    ax.set_ylabel("SD of log10(rate) across cells")
+    fig2.tight_layout()
+    M.savefig(fig2, "08_dispersion_by_group")
+    plt.close(fig2)
 
 
 if __name__ == "__main__":

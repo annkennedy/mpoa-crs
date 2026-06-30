@@ -254,7 +254,7 @@ def main() -> None:
 
     # ===== figures =====================================================
     # (A) mean-field f-I curve r*(eta_bar)
-    fig, ax = plt.subplots(figsize=(6.5, 5))
+    fig, ax = plt.subplots(figsize=(8.78, 6.75))
     egrid = np.linspace(0.05, eta_drive * 1.15, 200)
     rgrid = to_hz(np.array([mft_rate(e, Delta_C, 0.0) for e in egrid]))
     ax.plot(egrid, rgrid, "k-", lw=2)
@@ -269,7 +269,7 @@ def main() -> None:
     fig.tight_layout(); M.savefig(fig, "09_meanfield_fI"); plt.close(fig)
 
     # (B) rate distributions: data vs each model route
-    fig, ax = plt.subplots(figsize=(8.5, 5))
+    fig, ax = plt.subplots(figsize=(11.48, 6.75))
     bins = np.logspace(np.log10(0.3), np.log10(60), 32)
     for name, col, ls in [("model ctrl", M.COND_COLOR["ctrl"], "-"),
                           ("drive η̄↑", M.COND_COLOR["CRS"], "-"),
@@ -283,11 +283,11 @@ def main() -> None:
                    color="k" if mk == "o" else M.COND_COLOR["CRS"], s=30, label=lab, clip_on=False)
     ax.set_xscale("log"); ax.set_xlabel("firing rate (Hz)"); ax.set_ylabel("probability")
     ax.set_title("Across-cell rate distributions: model routes vs data", fontweight="bold")
-    ax.legend(frameon=False, fontsize=8, ncol=2)
+    ax.legend(frameon=False, fontsize=16, ncol=2)
     fig.tight_layout(); M.savefig(fig, "09_rate_distributions"); plt.close(fig)
 
     # (C) secondary-feature scorecard
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.6))
+    fig, axes = plt.subplots(1, 3, figsize=(20.25, 6.21))
     order = ["DATA ctrl", "DATA CRS", "model ctrl", "drive η̄↑", "hetero Δ↑", "coupling J↑"]
     colmap = {"DATA ctrl": "0.3", "DATA CRS": "k", "model ctrl": M.COND_COLOR["ctrl"],
               "drive η̄↑": M.COND_COLOR["CRS"], "hetero Δ↑": "#8888CC", "coupling J↑": "#55A868"}
@@ -299,17 +299,17 @@ def main() -> None:
         ax.bar(range(len(order)), vals, color=[colmap[c] for c in order], edgecolor="k")
         ax.axhline(ref, color=M.COND_COLOR["CRS"], ls="--", lw=1.2, label="data CRS")
         ax.set_xticks(range(len(order)))
-        ax.set_xticklabels([c.replace(" ", "\n") for c in order], fontsize=8)
+        ax.set_xticklabels([c.replace(" ", "\n") for c in order], fontsize=16)
         ax.set_ylabel(lab); ax.set_title(lab, fontweight="bold")
-    axes[0].legend(frameon=False, fontsize=8)
+    axes[0].legend(frameon=False, fontsize=16)
     fig.suptitle("Which single knob reproduces the CRS data? (dashed = data CRS target)",
-                 fontsize=12, fontweight="bold")
+                 fontsize=24, fontweight="bold")
     fig.text(0.5, -0.02,
              "Heterogeneity Δ↑ BROADENS dispersion (wrong sign) → ruled out.  Drive η̄↑ and "
              "coupling J↑ both fit — degenerate because J enters the mean field as effective "
              "drive (+J·r); structured/sparse recurrence (not modelled) would add the pairwise "
              "correlations the data lack.",
-             ha="center", fontsize=8.5, style="italic", wrap=True)
+             ha="center", fontsize=17, style="italic", wrap=True)
     fig.tight_layout(rect=(0, 0, 1, 0.95)); M.savefig(fig, "09_mechanism_scorecard"); plt.close(fig)
 
 

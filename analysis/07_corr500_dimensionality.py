@@ -58,7 +58,7 @@ def main() -> None:
     ds_by_label = {ds.label: ds for ds in M.DATASETS}
 
     # ===== (1) 500 ms correlation matrices (2x2) ======================
-    fig, axes = plt.subplots(2, 2, figsize=(12, 11))
+    fig, axes = plt.subplots(2, 2, figsize=(16.20, 14.85))
     pair_tag = {}
     for ax, label in zip(axes.ravel(), M.ORDER):
         ds = ds_by_label[label]
@@ -76,13 +76,13 @@ def main() -> None:
         fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="Pearson r")
         pair_tag[label] = offdiag(np.corrcoef(mat[n:]))
     fig.suptitle(f"Pairwise spike-count correlations ({int(BIN_S*1000)} ms bins)",
-                 fontsize=13, fontweight="bold")
+                 fontsize=26, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     M.savefig(fig, "07_correlation_matrices_500ms")
     plt.close(fig)
 
     # within-tagged correlation distribution at 500 ms
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(10.80, 6.75))
     for i, label in enumerate(M.ORDER):
         v = pair_tag[label]
         parts = ax.violinplot(v, positions=[i], widths=0.7, showmedians=True)
@@ -130,7 +130,7 @@ def main() -> None:
     (M.RESDIR / "07_corr500_dimensionality.txt").write_text(txt + "\n")
 
     # dimensionality figure: PR (500 ms) by population, grouped
-    fig, (axA, axB) = plt.subplots(1, 2, figsize=(14, 5.2))
+    fig, (axA, axB) = plt.subplots(1, 2, figsize=(18.90, 7.02))
     pops = ["all", "tagged", "nontagged"]
     width = 0.2
     for ax, bs, title in [(axA, 0.5, "500 ms bins"), (axB, 0.1, "100 ms bins")]:
@@ -140,7 +140,7 @@ def main() -> None:
             x = np.arange(len(pops)) + (j - 1.5) * width
             ax.bar(x, vals, width, color=M.COND_COLOR[label.split()[1]],
                    edgecolor="k", linewidth=0.5,
-                   hatch="" if label.split()[0] == "vglut2" else "//",
+                   hatch=M.CELLTYPE_HATCH[label.split()[0]],
                    label=label)
         # dashed reference = N (max possible PR) for each population
         for k, p in enumerate(pops):
@@ -149,9 +149,9 @@ def main() -> None:
         ax.set_xticks(range(len(pops))); ax.set_xticklabels(pops)
         ax.set_ylabel("participation ratio (effective dims)")
         ax.set_title(f"Population dimensionality — {title}", fontweight="bold")
-    axA.legend(frameon=False, fontsize=8, ncol=2)
+    axA.legend(frameon=False, fontsize=16, ncol=2)
     axA.text(0.02, 0.02, "dashed = N (max = fully independent)",
-             transform=axA.transAxes, fontsize=8, color="0.4")
+             transform=axA.transAxes, fontsize=16, color="0.4")
     fig.tight_layout()
     M.savefig(fig, "07_dimensionality")
     plt.close(fig)

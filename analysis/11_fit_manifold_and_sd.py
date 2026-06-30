@@ -72,7 +72,7 @@ def main() -> None:
     Dgrid = np.logspace(np.log10(0.1), np.log10(1e4), 60)
     pset = [0.5, 0.75, 1.0, 1.5]
     eta = eta_sample(1.0, 1.0)  # placeholder; we redraw per Delta below
-    fig, (axA, axB) = plt.subplots(1, 2, figsize=(13, 5))
+    fig, (axA, axB) = plt.subplots(1, 2, figsize=(17.55, 6.75))
     print("\n(A) max achievable model logSD by f-I exponent p (rate ∝ η^p):")
     for p in pset:
         ls = []
@@ -87,8 +87,8 @@ def main() -> None:
     axA.set_xscale("log")
     axA.set_xlabel("heterogeneity Δ"); axA.set_ylabel("across-cell log-SD of rate")
     axA.set_title("(A) Why ctrl SD is hard to reach\nSD(log r)=p·SD(log η); QIF p=½ halves & saturates",
-                  fontweight="bold", fontsize=10)
-    axA.legend(frameon=False, fontsize=8)
+                  fontweight="bold", fontsize=20)
+    axA.legend(frameon=False, fontsize=16)
 
     # verify the linear identity SD(log r) = p * SD(log eta) on one example
     e = eta_sample(1.0, 5.0)
@@ -131,7 +131,7 @@ def main() -> None:
     axB.set_ylabel("across-cell log-SD", color="#2ca02c")
     axB.tick_params(axis="y", labelcolor="#2ca02c")
     axB.set_title("(B) Family of combos matching the CRS rate\nrate fixed = 13.4 Hz; pick Δ, drive follows",
-                  fontweight="bold", fontsize=10)
+                  fontweight="bold", fontsize=20)
     ax2 = axB.twinx()
     ax2.plot(Dm, Em, "--", color="#9467bd", label="required drive η̄")
     ax2.set_yscale("log"); ax2.set_ylabel("required drive η̄", color="#9467bd")
@@ -140,7 +140,7 @@ def main() -> None:
     imatch = int(np.argmin(np.abs(LSm - sd_crs)))
     axB.scatter([Dm[imatch]], [LSm[imatch]], s=140, marker="*", color="k", zorder=6,
                 label=f"matches data SD: Δ={Dm[imatch]:.0f}, η̄={Em[imatch]:.0f}")
-    axB.legend(frameon=False, fontsize=7, loc="upper left")
+    axB.legend(frameon=False, fontsize=14, loc="upper left")
     fig.tight_layout(); M.savefig(fig, "11_sd_ceiling_and_manifold"); plt.close(fig)
 
     # ---- report the family ----

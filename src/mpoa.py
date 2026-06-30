@@ -16,8 +16,30 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import matplotlib as mpl
 import numpy as np
 import pandas as pd
+
+# ---------------------------------------------------------------------------
+# Slide-friendly defaults: ~2x fonts, thicker lines/ticks (legible in PowerPoint).
+# Scripts also pass explicit fontsize= values, which were scaled up to match.
+# ---------------------------------------------------------------------------
+mpl.rcParams.update({
+    "font.size": 20,
+    "axes.titlesize": 22,
+    "axes.labelsize": 21,
+    "xtick.labelsize": 18,
+    "ytick.labelsize": 18,
+    "legend.fontsize": 16,
+    "figure.titlesize": 26,
+    "lines.linewidth": 2.4,
+    "lines.markersize": 9,
+    "axes.linewidth": 1.5,
+    "patch.linewidth": 1.2,
+    "xtick.major.size": 7, "ytick.major.size": 7,
+    "xtick.major.width": 1.5, "ytick.major.width": 1.5,
+    "savefig.dpi": 200,
+})
 
 # ---------------------------------------------------------------------------
 # Paths & dataset registry
@@ -66,13 +88,18 @@ ORDER = ["vglut2 ctrl", "vglut2 CRS", "vgat ctrl", "vgat CRS"]
 # ---------------------------------------------------------------------------
 # Consistent visual identity
 # ---------------------------------------------------------------------------
-COND_COLOR = {"ctrl": "#4C72B0", "CRS": "#C44E52"}          # blue / red
-TAG_COLOR = {"tagged": "#1f1f1f", "nontagged": "#BBBBBB"}    # black / grey
-CELLTYPE_COLOR = {"vglut2": "#DD8452", "vgat": "#55A868"}    # orange / green
+# Colour encodes CONDITION; texture encodes CELL TYPE.
+COND_COLOR = {"ctrl": "#9A9A9A", "CRS": "#C44E52"}          # grey / red
+CELLTYPE_HATCH = {"vglut2": "", "vgat": "///"}              # vgat = black crosshatch (bars)
+CELLTYPE_LS = {"vglut2": "-", "vgat": "--"}                 # vgat = dashed (line plots)
+CELLTYPE_MARKER = {"vglut2": "o", "vgat": "^"}             # circle / triangle (markers)
+TAG_COLOR = {"tagged": "#1f1f1f", "nontagged": "#BBBBBB"}    # black / grey (tagged vs nontagged)
+# kept for back-compat; cell type is now shown by hatch/linestyle, not colour
+CELLTYPE_COLOR = {"vglut2": "#3a3a3a", "vgat": "#3a3a3a"}
 
 
 def group_color(celltype: str, condition: str) -> str:
-    """One colour per condition, slightly desaturated for ctrl."""
+    """One colour per condition (grey ctrl / red CRS)."""
     return COND_COLOR[condition]
 
 
@@ -180,8 +207,47 @@ def cell_metrics() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _wrap(text: str, width: int = 11) -> str:
+    """Greedily wrap each line of `text` to <= `width` chars, keeping existing breaks."""
+    out = []
+    for line in text.split("\n"):
+        cur = ""
+        for word in line.split():
+            if cur and len(cur) + 1 + len(word) > width:
+                out.append(cur); cur = word
+            else:
+                cur = f"{cur} {word}".strip()
+        out.append(cur)
+    return "\n".join(out)
+
+
+def horizontal_ylabels(fig) -> None:
+    """Rotate the y-axis label to horizontal and wrap it narrow, for slide legibility.
+
+    Only for single-panel figures — on multi-panel layouts a horizontal label
+    would extend left into the neighbouring panel, so those keep vertical labels.
+    """
+    data_axes = [a for a in fig.axes if a.get_label() != "<colorbar>"]
+    if len(data_axes) != 1:
+        return
+    ax = data_axes[0]
+    lbl = ax.get_ylabel()
+    if lbl:
+        ax.set_ylabel(_wrap(lbl), rotation=0, ha="right", va="center", labelpad=12)
+
+
+def strip_titles(fig) -> None:
+    """Drop the figure suptitle and single-panel axes title (slides carry their own)."""
+    fig.suptitle("")
+    data_axes = [a for a in fig.axes if a.get_label() != "<colorbar>"]
+    if len(data_axes) == 1:
+        data_axes[0].set_title("")
+
+
 def savefig(fig, name: str) -> None:
     """Save a figure as both PDF and PNG into figures/."""
+    strip_titles(fig)
+    horizontal_ylabels(fig)
     for ext in ("pdf", "png"):
         fig.savefig(FIGDIR / f"{name}.{ext}", dpi=200, bbox_inches="tight")
     print(f"  saved figures/{name}.pdf and .png")

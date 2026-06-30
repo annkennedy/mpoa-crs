@@ -90,7 +90,7 @@ def main():
     (M.RESDIR / "15_dispersion_coupling.txt").write_text(R.to_string(index=False) + "\n" + summary + "\n")
 
     # ---- figure ----
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(17.55, 6.75))
     ax1.axhspan(lo, hi, color=M.COND_COLOR["CRS"], alpha=0.15, label="data 95% CI")
     ax1.axhline(data_ratio, color=M.COND_COLOR["CRS"], ls="--", lw=1.6, label=f"data SD-ratio ({data_ratio:.2f})")
     ax1.axhline(1.0, color="0.6", lw=1, ls=":")
@@ -99,8 +99,8 @@ def main():
     ax1.set_xlabel("recurrent coupling strength (×default)  →  weaker")
     ax1.set_ylabel("dispersion SD-ratio under drive↑  (CRS / ctrl)")
     ax1.set_title("Dispersion narrowing under drive↑\nis a readout of coupling strength",
-                  fontweight="bold", fontsize=11)
-    ax1.legend(frameon=False, fontsize=9)
+                  fontweight="bold", fontsize=22)
+    ax1.legend(frameon=False, fontsize=18)
 
     ax2.plot(R.ws, R.crs_cv, "s-", color="#4C72B0", label="CV (irregularity)")
     ax2.plot(R.ws, R.crs_corr * 20, "^-", color="#C44E52", label="corr ×20")
@@ -110,10 +110,10 @@ def main():
     ax2.set_xlabel("recurrent coupling strength (×default)  →  weaker")
     ax2.set_ylabel("CRS-state value")
     ax2.set_title("At weak coupling the CRS state stays\nasynchronous (corr,osc≈0) & irregular (CV≈1)",
-                  fontweight="bold", fontsize=11)
-    ax2.legend(frameon=False, fontsize=9)
+                  fontweight="bold", fontsize=22)
+    ax2.legend(frameon=False, fontsize=18)
     fig.suptitle("The significant SD narrowing → weak recurrent coupling (converges with flat correlations)",
-                 fontsize=12, fontweight="bold")
+                 fontsize=24, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.95)); M.savefig(fig, "15_dispersion_coupling"); plt.close(fig)
 
 

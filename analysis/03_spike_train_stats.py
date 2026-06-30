@@ -20,14 +20,15 @@ def panel(ax, cm, metric, ylabel, ref=None, ref_label=None):
         v = t[t.group == lbl][metric].dropna()
         jit = (rng.rand(len(v)) - 0.5) * 0.18
         ax.scatter(np.full(len(v), i) + jit, v, s=30,
+                   marker=M.CELLTYPE_MARKER[lbl.split()[0]],
                    color=M.COND_COLOR[lbl.split()[1]], alpha=0.85, zorder=3,
                    edgecolors="k", linewidths=0.4)
         ax.hlines(np.median(v), i - 0.2, i + 0.2, color="k", lw=2.2, zorder=4)
     if ref is not None:
         ax.axhline(ref, color="0.5", ls=":", lw=1.2, label=ref_label)
-        ax.legend(frameon=False, fontsize=8, loc="best")
+        ax.legend(frameon=False, fontsize=16, loc="best")
     ax.set_xticks(range(len(M.ORDER)))
-    ax.set_xticklabels([l.replace(" ", "\n") for l in M.ORDER], fontsize=8)
+    ax.set_xticklabels([l.replace(" ", "\n") for l in M.ORDER], fontsize=16)
     ax.set_ylabel(ylabel)
 
 
@@ -40,10 +41,10 @@ def main() -> None:
         ("fano", "Fano factor (1 s)", 1.0, "Poisson = 1"),
         ("burst_frac", "burst fraction (ISI<10 ms)", None, None),
     ]
-    fig, axes = plt.subplots(2, 2, figsize=(12, 9))
+    fig, axes = plt.subplots(2, 2, figsize=(16.20, 12.15))
     for ax, (m, lab, ref, rl) in zip(axes.ravel(), metrics):
         panel(ax, cm, m, lab, ref, rl)
-    fig.suptitle("Spike-train statistics (tagged / Cre+ cells)", fontsize=13, fontweight="bold")
+    fig.suptitle("Spike-train statistics (tagged / Cre+ cells)", fontsize=26, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     M.savefig(fig, "03_spike_train_stats")
     plt.close(fig)
@@ -78,19 +79,18 @@ def main() -> None:
     bins = np.logspace(np.log10(lo), np.log10(hi), 50)   # spans all data -> no clipping
     centers = np.sqrt(bins[:-1] * bins[1:])
 
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(10.80, 6.75))
     for ds in M.DATASETS:
         counts, _ = np.histogram(pooled[ds.label], bins=bins)
         prob = counts / counts.sum()                     # sums to 1.0
-        ls = "-" if ds.condition == "ctrl" else "--"
-        ax.step(centers, prob, where="mid", lw=2, ls=ls,
-                color=M.CELLTYPE_COLOR[ds.celltype], label=ds.label)
+        ax.step(centers, prob, where="mid", lw=2, ls=M.CELLTYPE_LS[ds.celltype],
+                color=M.COND_COLOR[ds.condition], label=ds.label)
     ax.set_xscale("log")
     ax.set_xlim(3e-4, hi * 1.1)        # trim dead space; bins still span all data
     ax.axvline(0.01, color="0.6", ls=":", lw=1)
     ax.set_xlabel("inter-spike interval (s)")
     ax.set_ylabel("probability (per log-spaced bin; Σ = 1)")
-    ax.set_title("Pooled ISI distributions, tagged cells\n(colour = cell type, dashed = CRS)",
+    ax.set_title("Pooled ISI distributions, tagged cells\n(grey = ctrl, red = CRS; dashed = vgat)",
                  fontweight="bold")
     ax.legend(frameon=False)
     fig.tight_layout()

@@ -173,7 +173,7 @@ def main() -> None:
     (M.RESDIR / "10_combination_fit.txt").write_text(R[cols].to_string(index=False) + "\n\n" + note + "\n")
 
     # ===== figure: (eta, Delta) fit landscape + scorecard ==============
-    fig = plt.figure(figsize=(15, 5.2))
+    fig = plt.figure(figsize=(20.25, 7.02))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.2, 1, 1])
 
     # (A) contour landscape
@@ -188,8 +188,8 @@ def main() -> None:
             Mrate[i, j], Mls[i, j] = m, ls
     c1 = axA.contour(EE, DD, Mrate, levels=[tgt_mean], colors=M.COND_COLOR["CRS"], linewidths=2)
     c2 = axA.contour(EE, DD, Mls, levels=[tgt_logsd], colors="#1f6fb0", linewidths=2, linestyles="--")
-    axA.clabel(c1, fmt=lambda v: f"rate={tgt_mean:.0f}Hz", fontsize=8)
-    axA.clabel(c2, fmt=lambda v: f"logSD={tgt_logsd:.2f}", fontsize=8)
+    axA.clabel(c1, fmt=lambda v: f"rate={tgt_mean:.0f}Hz", fontsize=16)
+    axA.clabel(c2, fmt=lambda v: f"logSD={tgt_logsd:.2f}", fontsize=16)
     pts = {"ctrl": (ETA_C, Delta_C, "o", "0.2"),
            "drive only": (eta_drive, Delta_C, "s", M.COND_COLOR["CRS"]),
            "hetero only": (ETA_C, Delta_het, "^", "#8888CC"),
@@ -201,8 +201,8 @@ def main() -> None:
     axA.set_xlabel("effective drive  η̄  (drive / coupling)")
     axA.set_ylabel("heterogeneity  Δ")
     axA.set_title("Fit landscape: the joint solution sits where\nrate (red) and log-SD (blue) targets cross",
-                  fontweight="bold", fontsize=10)
-    axA.legend(frameon=False, fontsize=8, loc="lower right")
+                  fontweight="bold", fontsize=20)
+    axA.legend(frameon=False, fontsize=16, loc="lower right")
 
     # (B,C) scorecard: log-SD and rate fold
     order = ["DATA ctrl", "DATA CRS", "model ctrl", "drive only", "hetero only",
@@ -215,20 +215,20 @@ def main() -> None:
     for i, c in enumerate(order):
         axB.bar(i, R[R.condition == c]["logsd"].iloc[0], color=colmap[c], edgecolor="k")
     axB.axhline(tgt_logsd, color=M.COND_COLOR["CRS"], ls="--", lw=1.2, label="data CRS")
-    axB.set_xticks(range(len(order))); axB.set_xticklabels([short[c] for c in order], fontsize=7)
+    axB.set_xticks(range(len(order))); axB.set_xticklabels([short[c] for c in order], fontsize=14)
     axB.set_ylabel("across-cell log-SD"); axB.set_title("Dispersion", fontweight="bold")
-    axB.legend(frameon=False, fontsize=8)
+    axB.legend(frameon=False, fontsize=16)
 
     axC = fig.add_subplot(gs[0, 2])
     for i, c in enumerate(order):
         axC.bar(i, R[R.condition == c]["mean_hz"].iloc[0], color=colmap[c], edgecolor="k")
     axC.axhline(tgt_mean, color=M.COND_COLOR["CRS"], ls="--", lw=1.2, label="data CRS")
-    axC.set_xticks(range(len(order))); axC.set_xticklabels([short[c] for c in order], fontsize=7)
+    axC.set_xticks(range(len(order))); axC.set_xticklabels([short[c] for c in order], fontsize=14)
     axC.set_ylabel("mean rate (Hz)"); axC.set_title("Rate", fontweight="bold")
-    axC.legend(frameon=False, fontsize=8)
+    axC.legend(frameon=False, fontsize=16)
 
     fig.suptitle("Combination fit: effective drive↑ + heterogeneity↑ hits both rate and dispersion",
-                 fontsize=12, fontweight="bold")
+                 fontsize=24, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     M.savefig(fig, "10_combination_fit")
     plt.close(fig)

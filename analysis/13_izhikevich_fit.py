@@ -165,7 +165,7 @@ def main():
     (M.RESDIR / "13_izhikevich_fit.txt").write_text(R.to_string(index=False) + "\n\n" + txt + "\n")
 
     # ===== figures =====================================================
-    fig, axes = plt.subplots(1, 3, figsize=(16, 4.8))
+    fig, axes = plt.subplots(1, 3, figsize=(21.60, 6.48))
 
     # (A) single-neuron Izhikevich f-I vs the QIF √ (steeper -> reaches the data SD)
     ax = axes[0]
@@ -176,8 +176,8 @@ def main():
     ax.plot(Igrid, qif / qif.max() * max(fI), "--", color="#999", label="√ (QIF) shape")
     ax.set_xlabel("drive I_ext (pA)"); ax.set_ylabel("rate (Hz)")
     ax.set_title("(A) Izhikevich f–I is steeper than √\n→ reaches the data's dispersion/skew",
-                 fontweight="bold", fontsize=10)
-    ax.legend(frameon=False, fontsize=8)
+                 fontweight="bold", fontsize=20)
+    ax.legend(frameon=False, fontsize=16)
 
     # (B) rate distributions: model ctrl, drive↑, data
     ax = axes[1]
@@ -191,8 +191,8 @@ def main():
     ax.scatter(d_ctrl, np.full(len(d_ctrl), -0.008), marker="o", color="k", s=28, label="DATA ctrl", clip_on=False)
     ax.scatter(d_crs, np.full(len(d_crs), -0.02), marker="s", color=M.COND_COLOR["CRS"], s=28, label="DATA CRS", clip_on=False)
     ax.set_xscale("log"); ax.set_xlabel("firing rate (Hz)"); ax.set_ylabel("probability")
-    ax.set_title("(B) Drive↑ reproduces the CRS\nrate distribution", fontweight="bold", fontsize=10)
-    ax.legend(frameon=False, fontsize=8)
+    ax.set_title("(B) Drive↑ reproduces the CRS\nrate distribution", fontweight="bold", fontsize=20)
+    ax.legend(frameon=False, fontsize=16)
 
     # (C) dispersion: ctrl & each route vs data targets
     ax = axes[2]
@@ -204,14 +204,14 @@ def main():
         ax.bar(i, R[R.cond == c]["logsd"].iloc[0], color=colm[c], edgecolor="k")
     ax.axhline(s_dc["logsd"], color="0.3", ls="--", lw=1.2, label=f"data ctrl ({s_dc['logsd']:.2f})")
     ax.axhline(s_dcrs["logsd"], color=M.COND_COLOR["CRS"], ls=":", lw=1.4, label=f"data CRS ({s_dcrs['logsd']:.2f})")
-    ax.set_xticks(range(len(order))); ax.set_xticklabels([c.replace(": ", ":\n").replace("alt: ", "alt:\n") for c in order], fontsize=8)
+    ax.set_xticks(range(len(order))); ax.set_xticklabels([c.replace(": ", ":\n").replace("alt: ", "alt:\n") for c in order], fontsize=16)
     ax.set_ylabel("across-cell log-SD")
     ax.set_title("(C) Drive↑ narrows dispersion to the\ndata target; het↑ broadens (wrong way)",
-                 fontweight="bold", fontsize=10)
-    ax.legend(frameon=False, fontsize=8)
+                 fontweight="bold", fontsize=20)
+    ax.legend(frameon=False, fontsize=16)
 
     fig.suptitle("Izhikevich fit to Vglut2 ctrl→CRS: a single drive/threshold change reproduces all six signatures",
-                 fontsize=12, fontweight="bold")
+                 fontsize=24, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     M.savefig(fig, "13_izhikevich_fit")
     plt.close(fig)

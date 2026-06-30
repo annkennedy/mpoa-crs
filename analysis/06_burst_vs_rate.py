@@ -44,7 +44,7 @@ def main() -> None:
     C["excess_bf"] = C.obs_bf - C.exp_bf           # bursting beyond Poisson
 
     # ============ (A) observed vs Poisson-expected ====================
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.3))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(17.55, 7.16))
     lim = 0.16
     ax1.plot([0, lim], [0, lim], "k--", lw=1, label="Poisson (obs = expected)")
     for ct in ["vglut2", "vgat"]:
@@ -58,7 +58,7 @@ def main() -> None:
     ax1.set_ylabel("observed burst fraction (ISI < 10 ms)")
     ax1.set_title("Observed vs rate-predicted bursting\n(on the dashed line ⇒ fully explained by rate)",
                   fontweight="bold")
-    ax1.legend(frameon=False, fontsize=8)
+    ax1.legend(frameon=False, fontsize=16)
     ax1.set_xlim(0, lim); ax1.set_ylim(0, lim); ax1.set_aspect("equal")
 
     # excess (obs - expected) per group
@@ -67,6 +67,7 @@ def main() -> None:
         v = C[C.group == lbl].excess_bf
         jit = (rng2.rand(len(v)) - 0.5) * 0.2
         ax2.scatter(np.full(len(v), i) + jit, v, s=45,
+                    marker=M.CELLTYPE_MARKER[lbl.split()[0]],
                     color=M.COND_COLOR[lbl.split()[1]], edgecolors="k", linewidths=0.4)
         ax2.hlines(v.median(), i - 0.2, i + 0.2, color="k", lw=2.2)
     ax2.axhline(0, color="0.5", ls=":", lw=1.2)
@@ -121,12 +122,13 @@ def main() -> None:
     C.drop(columns="t").to_csv(M.RESDIR / "06_burst_vs_rate_percell.csv", index=False)
 
     # ---- thinned burst fraction figure -------------------------------
-    fig, ax = plt.subplots(figsize=(7, 5))
+    fig, ax = plt.subplots(figsize=(9.45, 6.75))
     rng3 = np.random.RandomState(3)
     for i, lbl in enumerate(M.ORDER):
         v = C[C.group == lbl].thinned_bf
         jit = (rng3.rand(len(v)) - 0.5) * 0.2
         ax.scatter(np.full(len(v), i) + jit, v, s=45,
+                   marker=M.CELLTYPE_MARKER[lbl.split()[0]],
                    color=M.COND_COLOR[lbl.split()[1]], edgecolors="k", linewidths=0.4)
         ax.hlines(v.median(), i - 0.2, i + 0.2, color="k", lw=2.2)
     ax.set_xticks(range(len(M.ORDER)))

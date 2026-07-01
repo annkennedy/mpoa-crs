@@ -522,6 +522,42 @@ synchronising knobs (coupling↑, homogeneity↑, disinhibition) would push the 
 §14/§16 screen re-derived as actual bifurcation geometry. Figures:
 `17a_bifurcation_1param`, `17b_regime_maps`, `17c_compass`.
 
+### 3.17 The fig-10 experiment in Izhikevich: single vs multi-parameter, coupled vs uncoupled (`19`–`22`)
+Re-ran the §10 "which knob(s) match both the rate shift and the dispersion drop"
+experiment in the Izhikevich model, first uncoupled then coupled, ending in a
+coupling sweep. This is the cleanest statement of the whole conclusion.
+
+- **Uncoupled Izhikevich (`19`).** Independent noisy RS neurons (fluctuation-driven).
+  Single knobs → CRS rate: **drive/threshold over-narrow** (log-SD 0.16–0.17),
+  **heterogeneity over-broadens** (0.34), **adaptation can't reach** (6 Hz). The
+  two-parameter **drive+Δ↑** fit matches **both** exactly (13.4 Hz, log-SD **0.241**).
+- **Coupled E–I network (`20`).** Same experiment with `ei_net`, E–E coupling a real
+  knob, baseline calibrated to ctrl (rate, dispersion, low corr). Now **drive
+  *preserves* dispersion** (0.38→0.38 — recurrent fluctuations scale with rate, the
+  opposite of uncoupled). **E–E coupling is distinct**: it can't reach the rate (runs
+  away ~9.5 Hz) and is the only knob that **raises pairwise correlation and
+  oscillation**. Heterogeneity/adaptation can't reach the rate (inhibition-stabilised).
+  The drive+Δ fit had to *reduce* Δ (opposite sign to §19) and floored at **0.34** —
+  can't reach the data's 0.24.
+- **Two-parameter search (`21`).** Tried five pairs — drive+Δ, drive+coupling↓,
+  drive+inhibition↑, drive+noise↑, coupling↑+inhibition↑ — each fit to (13.4 Hz, 0.24).
+  **None reaches 0.24** (all floor at 0.30–0.37). Notably drive+coupling↓ *refuses* to
+  cut coupling because that lowers the rate it's raising. So the coupled network has a
+  **dispersion floor** above the data set by the recurrent + noise fluctuations.
+- **Coupling sweep (`22`).** At each E–I coupling scale g, recalibrate a data-matched
+  ctrl baseline (only coupling differs) and measure the **minimum achievable dispersion
+  at the CRS rate**. It rises monotonically **0.07 (g=0) → 0.35 (g=1)** and **crosses
+  the data's 0.24 at g≈0.5**. Below ~half the default coupling the narrowing is
+  reproducible; above it, impossible. g→0 recovers the uncoupled §19 fit.
+
+**What this adds.** The across-cell **dispersion narrowing is a second, independent
+signature of weak recurrent coupling**, converging with the flat pairwise correlations
+(§4/§7): only a network coupled below ~½ the default reproduces both. The mechanism is
+unchanged — increased effective excitatory drive to Vglut2 in a weakly-coupled,
+fluctuation-driven regime. Figures: `19_izhikevich_combination`,
+`20_coupled_izhikevich_combination`, `21_coupled_twoparam_search`, `22_coupling_sweep`
+(plus standalone dispersion versions).
+
 ### 3.6 Caveats & next steps
 - **n = 1 animal/group**: every p-value above is cell-level and
   pseudoreplicated; treat as effect-size estimates / hypotheses, not population

@@ -656,8 +656,11 @@ step; D=1 is rank-1 fluctuating; D=2 is the rank-2 ("2-D") input. Same input to 
 
 **Result 1 — yes, things change; the §25 invariance was an artifact of the DC input.**
 During a time-evolving pulse, pairwise correlations rise from ~0 to **0.02–0.06** and
-dimensionality falls from ~0.65 to **0.48–0.62** (`27_gaba_dynamic_structure`). A shared
-*fluctuating* input adds common variance, which is exactly what these metrics see.
+dimensionality falls from ~0.65 to **0.48–0.62** (`27_gaba_dynamic_structure`); both
+recover after the pulse. `27_gaba_dynamic_trajectories` is the Fig-25 before/during/after
+view for the rank-2 input — the correlation and dimensionality panels, *flat* under the DC
+input (§25), now show a clear during-pulse peak/dip. A shared *fluctuating* input adds
+common variance, which is exactly what these metrics see.
 
 **Result 2 — 2-D vs 1-D: the population inherits the input's dimensionality.** The rank-2
 input gives **higher dimensionality and lower peak correlation** than rank-1 (e.g. ctrl

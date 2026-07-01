@@ -38,7 +38,8 @@ G25 = _load("gaba25", "25_gaba_network_structure.py")
 G26 = _load("gaba26", "26_gaba_dynamic_input.py")
 
 NE = EI.NE
-PRE, DUR = (300.0, 750.0), (850.0, 1300.0)
+WINDOWS = {"pre": (300.0, 750.0), "during": (850.0, 1300.0), "post": (1500.0, 1950.0)}
+METS = ("rate", "active_frac", "corr", "dim")
 SEEDS = range(6)
 DLABEL = {0: "DC", 1: "1-D", 2: "2-D"}
 HATCH = {0: "", 1: "//", 2: "xx"}
@@ -62,19 +63,19 @@ def main():
         for Dim in (0, 1, 2):
             for name in names:
                 p = states[name]
-                acc = {w: {m: [] for m in ("rate", "active_frac", "corr", "dim")} for w in ("pre", "during")}
+                acc = {w: {m: [] for m in METS} for w in WINDOWS}
                 for s in SEEDS:
                     G, _ = G26.gaba_matrix(Dim, seed=s)
                     rc = G26.simulate_dyn(p, G=G, seed=s)
-                    for w, (t0, t1) in (("pre", PRE), ("during", DUR)):
+                    for w, (t0, t1) in WINDOWS.items():
                         st = G25.window_structure(rc["binnedE"], rc["popE"], t0, t1, seed=1 + s)
                         for m in acc[w]:
                             acc[w][m].append(st[m])
-                for w in ("pre", "during"):
+                for w in WINDOWS:
                     r = {m: np.nanmean(acc[w][m]) for m in acc[w]}
                     se = {m: np.nanstd(acc[w][m], ddof=1) / np.sqrt(len(SEEDS)) for m in acc[w]}
                     rows.append(dict(D=Dim, state=name, window=w, **r,
-                                     **{f"{m}_se": se[m] for m in ("corr", "dim")}))
+                                     **{f"{m}_se": se[m] for m in METS}))
         D = pd.DataFrame(rows)
         D.to_csv(csv, index=False)
         (M.RESDIR / "27_gaba_dynamic_structure.txt").write_text(D.to_string(index=False) + "\n")
@@ -111,6 +112,35 @@ def main():
     axD.set_title("Dimensionality falls with a time-evolving input", fontweight="bold")
     fig.tight_layout()
     M.savefig(fig, "27_gaba_dynamic_structure")
+    plt.close(fig)
+
+    # ---- Fig-25-style before/during/after trajectories, for the 2-D input ----
+    D2 = D[D.D == 2]
+    wlab = list(WINDOWS)                       # pre, during, post
+    xw = np.arange(len(wlab))
+    panels = [("rate", "E population\nrate (Hz)", None),
+              ("active_frac", "active-cell\nfraction", (0, 1)),
+              ("corr", "mean pairwise\ncorrelation", None),
+              ("dim", "dimensionality\n(PR / N)", None)]
+    fig, axes = plt.subplots(2, 2, figsize=(16, 12))
+    for ax, (mkey, ylab, ylim) in zip(axes.ravel(), panels):
+        if mkey == "corr":
+            ax.axhline(0, color="0.6", lw=1, ls=":")
+        for name in names:
+            sub = D2[D2.state == name].set_index("window").loc[wlab]
+            ax.errorbar(xw, sub[mkey].values, yerr=sub[f"{mkey}_se"].values, marker="o",
+                        ms=11, lw=2.8, color=colors[name], label=name, capsize=4, elinewidth=1.5)
+        ax.axvspan(0.5, 1.5, color="#d62728", alpha=0.08)     # 'during' the pulse
+        ax.set_xticks(xw); ax.set_xticklabels(["before", "during", "after"])
+        ax.set_ylabel(ylab, rotation=0, ha="right", va="center", labelpad=12)
+        if ylim:
+            ax.set_ylim(*ylim)
+    axes[0, 0].legend(frameon=False, fontsize=13, loc="upper right")
+    fig.suptitle("Network structure under a rank-2 time-evolving GABAergic input\n"
+                 "(shaded = during the pulse; mean ± SEM over 6 seeds)",
+                 fontsize=17, fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    M.savefig(fig, "27_gaba_dynamic_trajectories")
     plt.close(fig)
 
 

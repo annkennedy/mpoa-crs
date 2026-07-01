@@ -1,0 +1,31 @@
+             state       pre   during      post  suppression  rebound
+              ctrl  3.519048 0.505714  3.771429     0.856292 1.071719
+       CRS: drive↑ 12.814286 3.240000 12.962857     0.747157 1.011594
+CRS: E–E coupling↑  8.342857 0.502857  8.891429     0.939726 1.065753
+CRS: disinhibition 16.409524 1.714286 16.754286     0.895531 1.021010
+
+             state  gaba    during
+              ctrl     0  3.528571
+              ctrl   -20  1.788571
+              ctrl   -40  0.865714
+              ctrl   -60  0.368571
+              ctrl   -80  0.177143
+              ctrl  -110  0.017143
+       CRS: drive↑     0 13.022857
+       CRS: drive↑   -20  8.417143
+       CRS: drive↑   -40  4.977143
+       CRS: drive↑   -60  2.720000
+       CRS: drive↑   -80  1.382857
+       CRS: drive↑  -110  0.402857
+CRS: E–E coupling↑     0  7.691429
+CRS: E–E coupling↑   -20  2.565714
+CRS: E–E coupling↑   -40  0.997143
+CRS: E–E coupling↑   -60  0.377143
+CRS: E–E coupling↑   -80  0.157143
+CRS: E–E coupling↑  -110  0.011429
+CRS: disinhibition     0 15.745714
+CRS: disinhibition   -20  7.234286
+CRS: disinhibition   -40  3.208571
+CRS: disinhibition   -60  1.300000
+CRS: disinhibition   -80  0.508571
+CRS: disinhibition  -110  0.085714

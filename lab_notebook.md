@@ -558,6 +558,50 @@ fluctuation-driven regime. Figures: `19_izhikevich_combination`,
 `20_coupled_izhikevich_combination`, `21_coupled_twoparam_search`, `22_coupling_sweep`
 (plus standalone dispersion versions).
 
+### 3.18 Extrinsic GABAergic input distinguishes the CRS mechanisms (`24`)
+The data can't separate CRS-via-drive from CRS-via-coupling from
+CRS-via-disinhibition — all just raise the Vglut2 rate. But they sit in different
+dynamical regimes, so an inhibitory perturbation probes them differently. In the
+coupled E-I Izhikevich net (weak-coupling ctrl baseline), I built ctrl + three CRS
+states (drive↑, E-E coupling↑, disinhibition), then delivered the **same** GABAergic
+current step (−55 pA to E, 800–1400 ms) to each and measured the response
+(`24_gaba_rasters`, `24_gaba_response`).
+
+**Result — fractional suppression during the pulse (same input):**
+
+| state | pre-rate | during pulse | suppression |
+|---|---|---|---|
+| ctrl | 3.5 Hz | 0.5 | 86% |
+| **CRS: drive↑** | 12.8 | 3.2 | **75% (least — robust)** |
+| **CRS: E–E coupling↑** | 8.3 | 0.5 | **94% (most — collapses)** |
+| **CRS: disinhibition** | 16.4 | 1.7 | 90% |
+
+The dose–response (rate vs GABA amplitude) separates them: **drive↑ resists
+inhibition** (shallow curve, keeps firing even at −110 pA), while **coupling↑ and
+disinhibition collapse** steeply to ~0.
+
+**Interpretation.**
+- **Drive↑ is robust**: the elevated rate is held by a strong feed-forward current;
+  GABA offsets part of it but the drive persists — a stable, high-set-point regime.
+- **Coupling↑ is hypersensitive / regenerative**: the rate is self-sustained by
+  recurrent excitation, so once GABA pushes E below the loop's self-sustaining
+  threshold the loop unravels and firing collapses far more than the input alone
+  predicts — the signature of a recurrently-sustained (near-critical) state.
+- **Disinhibition is very sensitive**: the high rate is missing inhibition, so
+  extrinsic GABA directly substitutes for it and restores a ctrl-like balance.
+
+**Testable prediction.** Deliver GABAergic input to MPOA (opto-activate GABAergic
+afferents, or a GABA-A agonist) and measure the Vglut2 suppression: *graded,
+resistant* suppression ⇒ feed-forward drive; *near-complete, disproportionate
+collapse* ⇒ recurrent coupling; *strong suppression that restores the ctrl rate* ⇒
+disinhibition. So a perturbation that the resting data can't distinguish becomes
+diagnostic of the mechanism.
+
+*Caveats:* coupling↑ only reached ~8 Hz before instability (§20) so its pre-rate is
+lower — the comparison is fractional; GABA is modelled as a hyperpolarising current
+step (a conductance/shunting model would add divisive effects but the regime
+distinctions should hold); one network seed.
+
 ### 3.6 Caveats & next steps
 - **n = 1 animal/group**: every p-value above is cell-level and
   pseudoreplicated; treat as effect-size estimates / hypotheses, not population

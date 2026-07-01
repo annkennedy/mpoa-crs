@@ -644,6 +644,49 @@ structure. Figure: `25_gaba_network_structure`.
 10 ms bins — the robust readouts are the (unbiased) mean correlation and the active
 fraction; a moderate-coupling network would be expected to break this invariance.
 
+### 3.20 Time-evolving, 2-D GABAergic input (`26`, `27`)
+
+§24/§25 used a constant, spatially-uniform −55 pA step — a **rank-1, DC** input. That is
+*why* §25's structure was invariant: a constant common input shifts the mean but injects
+no shared temporal fluctuations, and correlation/PR measure temporal covariance. Here the
+input is made time-evolving and low-dimensional:
+`I_gaba,i(t) = DC + Σ_{k≤D} u_k,i·s_k(t)`, with `s_k` independent OU signals (τ=50 ms,
+σ=30 pA) and `u_k` orthogonalised zero-mean spatial patterns over E. D=0 is the §24 DC
+step; D=1 is rank-1 fluctuating; D=2 is the rank-2 ("2-D") input. Same input to every state.
+
+**Result 1 — yes, things change; the §25 invariance was an artifact of the DC input.**
+During a time-evolving pulse, pairwise correlations rise from ~0 to **0.02–0.06** and
+dimensionality falls from ~0.65 to **0.48–0.62** (`27_gaba_dynamic_structure`). A shared
+*fluctuating* input adds common variance, which is exactly what these metrics see.
+
+**Result 2 — 2-D vs 1-D: the population inherits the input's dimensionality.** The rank-2
+input gives **higher dimensionality and lower peak correlation** than rank-1 (e.g. ctrl
+corr 0.048→0.032, dim 0.49→0.53; coupling↑ corr 0.058→0.042, dim 0.48→0.51): a rank-2
+input spreads the shared variance across two modes, so pairwise correlation is diluted and
+PR sits higher than under a single common mode. So the *number* of input dimensions is
+read out in the network's correlation/dimensionality, not just its presence.
+
+**Result 3 — the mechanism fingerprint now shows up in structure too.** The change is
+mechanism-graded: **E–E coupling↑ amplifies the shared input the most** (largest
+correlation rise, largest dimensionality drop) — recurrent excitation regeneratively
+amplifies common input — while the data-consistent **drive+Δ is the most rigid** (corr
+barely leaves 0, dim stays ~0.62), with drive↑/ctrl in between. Under a DC input the
+mechanisms separated only in rate/active-fraction (§25); under a *structured* input they
+also separate in second-order structure. Consistently, input-tracking (R² of the
+population rate on the signals, `26_gaba_dynamic_response`) is highest for the
+feed-forward drive states and lower for coupling↑ and the saturated drive+Δ; and the mean
+suppression drops from DC→1-D→2-D as the fluctuating input intermittently releases
+inhibition (`26_gaba_dynamic_rasters` shows the populations modulating with the signal).
+
+**Takeaway / prediction.** With naturalistic (time-varying) inhibitory input, the CRS
+mechanisms become distinguishable by *correlation and dimensionality*, not only by mean
+rate — and specifically, a recurrent-coupling CRS would show a much larger input-driven
+rise in Vglut2 correlations than a feed-forward (drive/drive+Δ) CRS.
+
+*Caveats:* input-tracking uses a same-bin regression (ignores response lag, so R² is a
+lower bound); OU input with one spatial-pattern draw per seed; PR still noise-limited but
+the DC→dynamic contrast is large and consistent across 6 seeds.
+
 ### 3.6 Caveats & next steps
 - **n = 1 animal/group**: every p-value above is cell-level and
   pseudoreplicated; treat as effect-size estimates / hypotheses, not population

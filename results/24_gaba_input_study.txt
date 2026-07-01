@@ -2,7 +2,7 @@
               ctrl  3.519048 0.505714  3.771429     0.856292 1.071719
        CRS: drive↑ 12.814286 3.240000 12.962857     0.747157 1.011594
 CRS: E–E coupling↑  8.342857 0.502857  8.891429     0.939726 1.065753
-CRS: disinhibition 16.409524 1.714286 16.754286     0.895531 1.021010
+      CRS: drive+Δ 13.671429 2.334286 13.774286     0.829258 1.007524
 
              state  gaba    during
               ctrl     0  3.528571
@@ -23,9 +23,9 @@ CRS: E–E coupling↑   -40  0.997143
 CRS: E–E coupling↑   -60  0.377143
 CRS: E–E coupling↑   -80  0.157143
 CRS: E–E coupling↑  -110  0.011429
-CRS: disinhibition     0 15.745714
-CRS: disinhibition   -20  7.234286
-CRS: disinhibition   -40  3.208571
-CRS: disinhibition   -60  1.300000
-CRS: disinhibition   -80  0.508571
-CRS: disinhibition  -110  0.085714
+      CRS: drive+Δ     0 13.314286
+      CRS: drive+Δ   -20  8.137143
+      CRS: drive+Δ   -40  4.425714
+      CRS: drive+Δ   -60  1.925714
+      CRS: drive+Δ   -80  0.765714
+      CRS: drive+Δ  -110  0.177143

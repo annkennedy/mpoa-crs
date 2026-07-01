@@ -126,64 +126,60 @@ def main():
     t = cm[(cm.tag == "tagged") & (cm.celltype == "vglut2")]
     R = t[t.condition == "CRS"].rate_hz.mean()
     ctrl = G24.ctrl_baseline()
-    W0 = ctrl["W_EE"]
-    ie_dr, _ = G24.tune_rate(lambda x: G24.set_E(ctrl, "Iext", x), np.linspace(30, 170, 9), R)
-    we_sc, _ = G24.tune_rate(lambda s: G24.set_field(ctrl, "W_EE", W0 * s), np.linspace(1.2, 4.2, 12), R)
-    wi_sc, _ = G24.tune_rate(lambda s: G24.set_field(G24.set_field(ctrl, "W_IE", ctrl["W_IE"] * s),
-                                                     "W_II", ctrl["W_II"] * s), np.linspace(0.9, 0.05, 10), R)
-    states = {
-        "ctrl": ctrl,
-        "CRS: drive↑": G24.set_E(ctrl, "Iext", ie_dr),
-        "CRS: E–E coupling↑": G24.set_field(ctrl, "W_EE", W0 * we_sc),
-        "CRS: disinhibition": G24.set_field(G24.set_field(ctrl, "W_IE", ctrl["W_IE"] * wi_sc),
-                                            "W_II", ctrl["W_II"] * wi_sc),
-    }
-    colors = G24.__dict__.get("colors", None) or {
-        "ctrl": "#4C72B0", "CRS: drive↑": "#DD8452",
-        "CRS: E–E coupling↑": "#CCB974", "CRS: disinhibition": "#8172B3"}
+    csv = M.RESDIR / "25_gaba_network_structure.csv"
+    # data-consistent CRS states (drive↑, E–E coupling↑, joint drive+Δ; no disinhibition)
+    colors = {"ctrl": "#4C72B0", "CRS: drive↑": "#DD8452",
+              "CRS: E–E coupling↑": "#CCB974", "CRS: drive+Δ": "#55A868"}
 
-    # per-seed windowed structure; average scalars across seeds (mean ± SEM)
-    METS = ("rate", "n_active", "active_frac", "corr", "corr_sd", "dim")
-    rows = []
-    for name, p in states.items():
-        per_seed = {w: {m: [] for m in METS} for w in WINDOWS}
-        for s in SEEDS:
-            rc = simulate_full(p, gaba=GABA, seed=s)
-            for w, (t0, t1) in WINDOWS.items():
-                st = window_structure(rc["binnedE"], rc["popE"], t0, t1, seed=1 + s)
-                for m in per_seed[w]:
-                    per_seed[w][m].append(st[m])
-        for w in WINDOWS:
-            r = {m: np.nanmean(per_seed[w][m]) for m in per_seed[w]}
-            se = {m: np.nanstd(per_seed[w][m], ddof=1) / np.sqrt(len(SEEDS)) for m in per_seed[w]}
-            rows.append(dict(state=name, window=w, **r,
-                             **{f"{m}_se": se[m] for m in ("rate", "active_frac", "corr", "corr_sd", "dim")}))
-    D = pd.DataFrame(rows)
+    if "--replot" in sys.argv and csv.exists():
+        D = pd.read_csv(csv)
+    else:
+        states, _, _ = G24.build_crs_states(ctrl, R)
+        # per-seed windowed structure; average scalars across seeds (mean ± SEM)
+        METS = ("rate", "n_active", "active_frac", "corr", "corr_sd", "dim")
+        rows = []
+        for name, p in states.items():
+            per_seed = {w: {m: [] for m in METS} for w in WINDOWS}
+            for s in SEEDS:
+                rc = simulate_full(p, gaba=GABA, seed=s)
+                for w, (t0, t1) in WINDOWS.items():
+                    st = window_structure(rc["binnedE"], rc["popE"], t0, t1, seed=1 + s)
+                    for m in per_seed[w]:
+                        per_seed[w][m].append(st[m])
+            for w in WINDOWS:
+                r = {m: np.nanmean(per_seed[w][m]) for m in per_seed[w]}
+                se = {m: np.nanstd(per_seed[w][m], ddof=1) / np.sqrt(len(SEEDS)) for m in per_seed[w]}
+                rows.append(dict(state=name, window=w, **r,
+                                 **{f"{m}_se": se[m] for m in ("rate", "active_frac", "corr", "corr_sd", "dim")}))
+        D = pd.DataFrame(rows)
+        D.to_csv(csv, index=False)
+        (M.RESDIR / "25_gaba_network_structure.txt").write_text(D.to_string(index=False) + "\n")
+
     show = D[["state", "window", "rate", "active_frac", "corr", "corr_sd", "dim"]]
     print(show.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
-    (M.RESDIR / "25_gaba_network_structure.txt").write_text(D.to_string(index=False) + "\n")
 
     # ---- figure: pre→during→post trajectories per metric, one line per state ----
-    # fixed, meaningful y-limits so near-zero correlation and near-maximal dimensionality
-    # read as flat (autoscale would exaggerate 3rd/4th-decimal sampling noise)
+    # top row (rate, active fraction) shows the mechanism-dependent suppression;
+    # bottom row (corr, dimensionality) is zoomed to the data range so the small,
+    # noise-level movements are visible — note the tiny absolute scale (see caption).
     metrics = [("rate", "E population\nrate (Hz)", None),
                ("active_frac", "active-cell\nfraction", (0, 1)),
-               ("corr", "mean pairwise\ncorrelation", (-0.05, 0.10)),
-               ("dim", "dimensionality\n(PR / N)", (0, 1))]
+               ("corr", "mean pairwise\ncorrelation", None),
+               ("dim", "dimensionality\n(PR / N)", None)]
     wlab = list(WINDOWS)                       # pre, during, post
     xw = np.arange(len(wlab))
     fig, axes = plt.subplots(2, 2, figsize=(16, 12))
     for ax, (mkey, ylab, ylim) in zip(axes.ravel(), metrics):
         if mkey == "corr":
             ax.axhline(0, color="0.6", lw=1, ls=":")
-        for name in states:
+        for name in colors:
             sub = D[D.state == name].set_index("window").loc[wlab]
             ye = sub[f"{mkey}_se"].values if f"{mkey}_se" in sub else None
             ax.errorbar(xw, sub[mkey].values, yerr=ye, marker="o", ms=11, lw=2.8,
                         color=colors[name], label=name, capsize=4, elinewidth=1.5)
         ax.axvspan(0.5, 1.5, color="#d62728", alpha=0.08)     # 'during' the pulse
         ax.set_xticks(xw); ax.set_xticklabels(["before", "during", "after"])
-        ax.set_ylabel(ylab)
+        ax.set_ylabel(ylab, rotation=0, ha="right", va="center", labelpad=12)
         if ylim:
             ax.set_ylim(*ylim)
     axes[0, 0].legend(frameon=False, fontsize=13, loc="upper right")

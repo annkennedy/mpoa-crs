@@ -561,13 +561,20 @@ fluctuation-driven regime. Figures: `19_izhikevich_combination`,
 (plus standalone dispersion versions).
 
 ### 3.18 Extrinsic GABAergic input distinguishes the CRS mechanisms (`24`)
-The data can't separate CRS-via-drive from CRS-via-coupling from
-CRS-via-disinhibition — all just raise the Vglut2 rate. But they sit in different
-dynamical regimes, so an inhibitory perturbation probes them differently. In the
-coupled E-I Izhikevich net (weak-coupling ctrl baseline), I built ctrl + three CRS
-states (drive↑, E-E coupling↑, disinhibition), then delivered the **same** GABAergic
-current step (−55 pA to E, 800–1400 ms) to each and measured the response
-(`24_gaba_rasters`, `24_gaba_response`).
+The resting data can't separate the different ways CRS could raise the Vglut2 rate —
+they all just raise it. But they sit in different dynamical regimes, so an inhibitory
+perturbation probes them differently. In the coupled E-I Izhikevich net (weak-coupling
+ctrl baseline) I built ctrl + three CRS states — **drive↑** (more feed-forward current),
+**E–E coupling↑** (stronger recurrent W_EE), and **drive+Δ** (the data-consistent joint
+fit: raises the rate *and* narrows dispersion to log-SD≈0.24 by lowering threshold
+heterogeneity Δ, 7.65→1.93, §19/§23) — then delivered the **same** GABAergic current
+step (−55 pA to E, 800–1400 ms) to each (`24_gaba_rasters`, `24_gaba_response`).
+
+*Disinhibition is deliberately excluded as a CRS model:* it would require weakening
+inhibitory weights, but Vgat firing is **unchanged** in CRS (§2), so the data don't
+support it. drive+Δ, by contrast, touches only the E cells (drive + heterogeneity) and
+leaves inhibition intact — and it's the one mechanism that fits both the mean shift and
+the dispersion narrowing.
 
 **Result — fractional suppression during the pulse (same input):**
 
@@ -576,28 +583,27 @@ current step (−55 pA to E, 800–1400 ms) to each and measured the response
 | ctrl | 3.5 Hz | 0.5 | 86% |
 | **CRS: drive↑** | 12.8 | 3.2 | **75% (least — robust)** |
 | **CRS: E–E coupling↑** | 8.3 | 0.5 | **94% (most — collapses)** |
-| **CRS: disinhibition** | 16.4 | 1.7 | 90% |
+| **CRS: drive+Δ** (data-consistent) | 13.7 | 2.3 | **83% (robust)** |
 
-The dose–response (rate vs GABA amplitude) separates them: **drive↑ resists
-inhibition** (shallow curve, keeps firing even at −110 pA), while **coupling↑ and
-disinhibition collapse** steeply to ~0.
+The dose–response (rate vs GABA amplitude) separates them cleanly: the two **drive-based
+states (drive↑, drive+Δ) resist inhibition** (shallow curves, keep firing even at
+−110 pA), while **E–E coupling↑ collapses** steeply to ~0 (tracking ctrl).
 
 **Interpretation.**
-- **Drive↑ is robust**: the elevated rate is held by a strong feed-forward current;
-  GABA offsets part of it but the drive persists — a stable, high-set-point regime.
+- **Drive-based states are robust**: the elevated rate is held by a strong feed-forward
+  current; GABA offsets part of it but the drive persists — a stable, high-set-point
+  regime. This includes the data-consistent drive+Δ model.
 - **Coupling↑ is hypersensitive / regenerative**: the rate is self-sustained by
   recurrent excitation, so once GABA pushes E below the loop's self-sustaining
   threshold the loop unravels and firing collapses far more than the input alone
   predicts — the signature of a recurrently-sustained (near-critical) state.
-- **Disinhibition is very sensitive**: the high rate is missing inhibition, so
-  extrinsic GABA directly substitutes for it and restores a ctrl-like balance.
 
 **Testable prediction.** Deliver GABAergic input to MPOA (opto-activate GABAergic
-afferents, or a GABA-A agonist) and measure the Vglut2 suppression: *graded,
-resistant* suppression ⇒ feed-forward drive; *near-complete, disproportionate
-collapse* ⇒ recurrent coupling; *strong suppression that restores the ctrl rate* ⇒
-disinhibition. So a perturbation that the resting data can't distinguish becomes
-diagnostic of the mechanism.
+afferents, or a GABA-A agonist) and measure the Vglut2 suppression: *graded, resistant*
+suppression ⇒ feed-forward drive (incl. the data-consistent drive+Δ); *near-complete,
+disproportionate collapse* ⇒ recurrent coupling. So a perturbation that the resting data
+can't distinguish becomes diagnostic of the mechanism — and, given the data favour
+drive+Δ, the prediction is that MPOA Vglut2 should **resist** exogenous inhibition.
 
 *Caveats:* coupling↑ only reached ~8 Hz before instability (§20) so its pre-rate is
 lower — the comparison is fractional; GABA is modelled as a hyperpolarising current
@@ -610,7 +616,7 @@ Same four states as §24, but instead of the rate we ask what the pulse does to 
 E/Vglut2 population's collective statistics — mean pairwise correlation, variance of
 pairwise correlations, and dimensionality (participation ratio) — measured in three
 equal windows (before / during / after), pooled over 6 seeds. Metrics computed on a full
-NE×time binned matrix (10 ms bins, 40-cell subsamples like the resting-state analysis).
+NE×time binned matrix (10 ms bins, 25-cell subsamples, as in the resting-state analysis).
 
 **Result: the second-order structure is essentially invariant.** Mean pairwise
 correlation sits at **≈0 in every state and every window** (the only whisper is
@@ -621,10 +627,11 @@ does **not** synchronise the network or collapse its dimensionality, even when i
 the rate to near-silence.
 
 **Where the mechanism signal actually lives: rate and active-cell fraction.** During the
-pulse the active fraction tracks §24's rate suppression — drive↑ keeps **~40%** of cells
-firing (56% of its pre-pulse pool), disinhibition **~32%** (39%), and E–E coupling↑
-collapses to **~12%** (20%). So the pulse *thins the active population* by a
-mechanism-dependent amount without restructuring who-correlates-with-whom.
+pulse the active fraction tracks §24's rate suppression — the data-consistent **drive+Δ**
+keeps the most cells firing (**~57%**, from a near-saturated 97% at rest, since the low
+heterogeneity homogenises the population), **drive↑ ~40%**, and **E–E coupling↑ collapses
+to ~12%**. So the pulse *thins the active population* by a mechanism-dependent amount
+without restructuring who-correlates-with-whom.
 
 **Why this matters.** It's a control on the whole coupling story: in the weakly-coupled
 regime that fits the data (flat correlations, near-max dimensionality, §4/§7/§22),

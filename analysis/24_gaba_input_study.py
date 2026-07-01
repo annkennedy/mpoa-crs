@@ -22,6 +22,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy import optimize
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import mpoa as M
@@ -117,33 +118,55 @@ def tune_rate(build, grid, target):
     return best
 
 
+def build_crs_states(ctrl, R, disp_target=0.2407):
+    """The CRS hypotheses on the weak-coupling ctrl baseline, each raising the Vglut2 rate
+    toward R by a different mechanism:
+      - drive↑            : more feed-forward excitatory current to E
+      - E–E coupling↑     : stronger recurrent E→E weight
+      - drive + Δ (joint) : the data-consistent fit — matches BOTH the rate and the
+                            dispersion narrowing (log-SD≈0.24, §19/§23), and touches only
+                            E (drive + threshold heterogeneity), leaving inhibition intact.
+
+    Disinhibition is intentionally NOT used: Vgat firing is unchanged in CRS, so a
+    reduction of inhibitory weights is not supported by the data.
+    """
+    W0 = ctrl["W_EE"]
+    ie_dr, _ = tune_rate(lambda x: set_E(ctrl, "Iext", x), np.linspace(30, 170, 9), R)
+    we_sc, _ = tune_rate(lambda s: set_field(ctrl, "W_EE", W0 * s), np.linspace(1.2, 4.2, 12), R)
+    # joint drive+heterogeneity: fit (I_ext→E, Δ_vt) to match rate R AND dispersion target,
+    # using the full-network resting dispersion from ei_net.measure().
+    Ie0, Dv0 = float(ctrl["Iext"][0]), ctrl["Delta_vt"]
+
+    def res(x):
+        m = EI.measure(EI.simulate(set_field(set_E(ctrl, "Iext", x[0]), "Delta_vt", x[1]), seed=0))
+        return [9, 9] if m["runaway"] else [m["rateE"] / R - 1, (m["logsd"] - disp_target) / disp_target]
+    fit = optimize.least_squares(res, x0=[ie_dr, Dv0], bounds=([Ie0, 0.2], [220, 40]),
+                                 diff_step=0.1, max_nfev=20).x
+    states = {
+        "ctrl": ctrl,
+        "CRS: drive↑": set_E(ctrl, "Iext", ie_dr),
+        "CRS: E–E coupling↑": set_field(ctrl, "W_EE", W0 * we_sc),
+        "CRS: drive+Δ": set_field(set_E(ctrl, "Iext", fit[0]), "Delta_vt", fit[1]),
+    }
+    colors = {"ctrl": "#4C72B0", "CRS: drive↑": "#DD8452",
+              "CRS: E–E coupling↑": "#CCB974", "CRS: drive+Δ": "#55A868"}
+    return states, colors, dict(ie_dr=ie_dr, we_sc=we_sc, fit=fit)
+
+
 def main():
     cm = M.cell_metrics()
     t = cm[(cm.tag == "tagged") & (cm.celltype == "vglut2")]
     R = t[t.condition == "CRS"].rate_hz.mean()
     ctrl = ctrl_baseline()
-    W0 = ctrl["W_EE"]
     r0 = simulate(ctrl, gaba=0.0, seed=0)
     print(f"ctrl E rate {rateE_window(r0['popE'], TRANS, T_ON):.2f} Hz; CRS target {R:.1f} Hz")
 
-    # ---- CRS variants, each tuned toward the CRS rate ----
-    ie_dr, m_dr = tune_rate(lambda x: set_E(ctrl, "Iext", x), np.linspace(30, 170, 9), R)
-    we_sc, m_cp = tune_rate(lambda s: set_field(ctrl, "W_EE", W0 * s), np.linspace(1.2, 4.2, 12), R)
-    wi_sc, m_di = tune_rate(lambda s: set_field(set_field(ctrl, "W_IE", ctrl["W_IE"] * s),
-                                                "W_II", ctrl["W_II"] * s), np.linspace(0.9, 0.05, 10), R)
-    states = {
-        "ctrl": ctrl,
-        "CRS: drive↑": set_E(ctrl, "Iext", ie_dr),
-        "CRS: E–E coupling↑": set_field(ctrl, "W_EE", W0 * we_sc),
-        "CRS: disinhibition": set_field(set_field(ctrl, "W_IE", ctrl["W_IE"] * wi_sc),
-                                        "W_II", ctrl["W_II"] * wi_sc),
-    }
-    print(f"variants reached: drive {m_dr:.1f}, coupling {m_cp:.1f} (×{we_sc:.2f}), "
-          f"disinhib {m_di:.1f} (×{wi_sc:.2f}) Hz")
+    # ---- CRS variants (data-consistent set; no disinhibition) ----
+    states, colors, info = build_crs_states(ctrl, R)
+    print(f"variants: drive ×I_ext→{info['ie_dr']:.0f}pA, coupling ×{info['we_sc']:.2f} W_EE, "
+          f"drive+Δ I_ext→{info['fit'][0]:.0f}pA Δ={info['fit'][1]:.2f} (ctrl Δ={ctrl['Delta_vt']:.2f})")
 
     GABA = -55.0   # pulse amplitude (pA) to E
-    colors = {"ctrl": "#4C72B0", "CRS: drive↑": "#DD8452",
-              "CRS: E–E coupling↑": "#CCB974", "CRS: disinhibition": "#8172B3"}
 
     # ---- run each state with the GABA pulse; rasters + PSTH ----
     recs = {name: simulate(p, gaba=GABA, seed=0) for name, p in states.items()}
@@ -186,7 +209,8 @@ def main():
             ax.plot(e[:, 1], e[:, 0], "|", color="k", ms=6, mew=0.9)
             ax.plot(i[:, 1], REC_E + (i[:, 0] - NE), "|", color="#888", ms=6, mew=0.9)
         ax.axhline(REC_E - 0.5, color="0.7", lw=0.8)
-        ax.set_ylabel(name, color=colors[name], fontweight="bold")
+        ax.set_ylabel(name, color=colors[name], fontweight="bold",
+                      rotation=0, ha="right", va="center", labelpad=12)
         ax.set_ylim(-1, REC_E + 26)
     axes[-1].set_xlabel("time (ms)")
     axes[0].set_title(f"Extrinsic GABAergic input ({GABA:.0f} pA to E, shaded) — ctrl vs CRS states\n"
@@ -203,7 +227,8 @@ def main():
         r = np.add.reduceat(rc["popE"], tb.astype(int)) / NE / (10 / 1000.0)
         axP.plot(tb, r, color=colors[name], lw=2.5, label=name)
     axP.axvspan(T_ON, T_OFF, color="#d62728", alpha=0.10)
-    axP.set_xlabel("time (ms)"); axP.set_ylabel("E population\nrate (Hz)")
+    axP.set_xlabel("time (ms)")
+    axP.set_ylabel("E population\nrate (Hz)", rotation=0, ha="right", va="center", labelpad=12)
     axP.legend(frameon=False, fontsize=14, loc="upper right")
     axP.set_title("Population response to the GABA pulse", fontweight="bold")
 
@@ -211,7 +236,7 @@ def main():
         sub = DR[DR.state == name]
         axD.plot(-sub.gaba, sub.during, "o-", color=colors[name], lw=2.5, ms=9, label=name)
     axD.set_xlabel("GABAergic input magnitude (−pA to E)")
-    axD.set_ylabel("E rate during\npulse (Hz)")
+    axD.set_ylabel("E rate during\npulse (Hz)", rotation=0, ha="right", va="center", labelpad=12)
     axD.legend(frameon=False, fontsize=14)
     axD.set_title("Dose–response (sensitivity to inhibition)", fontweight="bold")
     fig.tight_layout()

@@ -544,7 +544,9 @@ coupling sweep. This is the cleanest statement of the whole conclusion.
   **None reaches 0.24** (all floor at 0.30–0.37). Notably drive+coupling↓ *refuses* to
   cut coupling because that lowers the rate it's raising. So the coupled network has a
   **dispersion floor** above the data set by the recurrent + noise fluctuations.
-- **Coupling sweep (`22`).** At each E–I coupling scale g, recalibrate a data-matched
+- **Coupling sweep (`22`).** At each recurrent-coupling scale g — g multiplies **all
+  four** weights uniformly (E→E, E→I, I→E, I→I; the whole balanced loop, E/I ratio
+  fixed), not the E→I weight specifically — recalibrate a data-matched
   ctrl baseline (only coupling differs) and measure the **minimum achievable dispersion
   at the CRS rate**. It rises monotonically **0.07 (g=0) → 0.35 (g=1)** and **crosses
   the data's 0.24 at g≈0.5**. Below ~half the default coupling the narrowing is
@@ -601,6 +603,39 @@ diagnostic of the mechanism.
 lower — the comparison is fractional; GABA is modelled as a hyperpolarising current
 step (a conductance/shunting model would add divisive effects but the regime
 distinctions should hold); one network seed.
+
+### 3.19 What the GABA pulse does to network *structure* (`25`)
+
+Same four states as §24, but instead of the rate we ask what the pulse does to the
+E/Vglut2 population's collective statistics — mean pairwise correlation, variance of
+pairwise correlations, and dimensionality (participation ratio) — measured in three
+equal windows (before / during / after), pooled over 6 seeds. Metrics computed on a full
+NE×time binned matrix (10 ms bins, 40-cell subsamples like the resting-state analysis).
+
+**Result: the second-order structure is essentially invariant.** Mean pairwise
+correlation sits at **≈0 in every state and every window** (the only whisper is
+coupling↑ at rest, ~0.004, from the extra E→E recurrence — and it vanishes under the
+pulse); the pairwise-correlation SD stays at its finite-sample floor; and
+**dimensionality stays flat and near-maximal (PR/N ≈ 0.65)** throughout. The GABA input
+does **not** synchronise the network or collapse its dimensionality, even when it drives
+the rate to near-silence.
+
+**Where the mechanism signal actually lives: rate and active-cell fraction.** During the
+pulse the active fraction tracks §24's rate suppression — drive↑ keeps **~40%** of cells
+firing (56% of its pre-pulse pool), disinhibition **~32%** (39%), and E–E coupling↑
+collapses to **~12%** (20%). So the pulse *thins the active population* by a
+mechanism-dependent amount without restructuring who-correlates-with-whom.
+
+**Why this matters.** It's a control on the whole coupling story: in the weakly-coupled
+regime that fits the data (flat correlations, near-max dimensionality, §4/§7/§22),
+inhibition can't manufacture synchrony — there's no strong recurrent loop for it to
+engage — so it rules out a "recurrent collapse → synchronised burst" reading and
+confirms the discriminator is **first-order** (rate / fraction active), not correlation
+structure. Figure: `25_gaba_network_structure`.
+
+*Caveats:* correlation SD and PR are noise-limited over the short (450 ms) windows even at
+10 ms bins — the robust readouts are the (unbiased) mean correlation and the active
+fraction; a moderate-coupling network would be expected to break this invariance.
 
 ### 3.6 Caveats & next steps
 - **n = 1 animal/group**: every p-value above is cell-level and

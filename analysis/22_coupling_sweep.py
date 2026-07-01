@@ -2,9 +2,11 @@
 
 §20/21 (moderate coupling): the drive+Δ two-parameter fit floors at log-SD≈0.34 —
 can't reach the data's 0.24. §19 (uncoupled): reaches 0.24 easily. Prediction: as
-E-I coupling → 0 the achievable CRS dispersion should slide from ~0.34 down to ~0.24,
-recovering the uncoupled case.
+the recurrent coupling → 0 the achievable CRS dispersion should slide from ~0.34 down
+to ~0.24, recovering the uncoupled case.
 
+Here g scales ALL FOUR recurrent weights uniformly (W_EE, W_EI, W_IE, W_II) — the whole
+balanced E-I loop, holding the E/I balance ratio fixed — NOT the E-I weight specifically.
 At each coupling scale g we RECALIBRATE a data-matched ctrl baseline (I_ext, Δ_vt, σ
 tuned so mean=3.5 Hz, log-SD=0.38, CV≈0.95) — so every baseline matches the data and
 the ONLY structural difference is coupling — then fit (I_ext, Δ_vt) to the CRS target
@@ -107,7 +109,7 @@ def main():
     ax.axhline(C_L, color="k", ls="--", lw=2.5)                     # data ctrl
     ax.text(0.62, S_L + 0.006, "data CRS", color=M.COND_COLOR["CRS"], fontsize=16)
     ax.text(0.62, C_L + 0.006, "data ctrl", color="k", fontsize=16)
-    ax.set_xlabel("E–I coupling strength  (× default)")
+    ax.set_xlabel("recurrent coupling strength  (all weights × g)")
     ax.set_ylabel("across-cell\nlog-SD")
     ax.set_ylim(0, max(0.42, D.floor_lsd.max() * 1.1))
     ax.set_title("Weak coupling recovers the fit: the dispersion floor at the CRS rate\n"

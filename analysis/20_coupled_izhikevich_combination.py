@@ -177,19 +177,20 @@ def main():
     short = {c: c.replace("  ", "\n").replace(" drive+Δ", "\ndrive+Δ").replace("–E ", "–E\n")
              .replace(" ↑", "\n↑").replace(" ↓", "\n↓") for c in order}
 
-    def draw(ax, valcol, err=None, ref=None, reflabel="data CRS"):
+    def draw(ax, valcol, err=None, ref=None, ctrl_ref=None):
         for i, (_, r) in enumerate(D.iterrows()):
             ax.bar(xpos[i], r[valcol], color=r["color"], edgecolor="k", linewidth=r["elw"],
                    yerr=(r[err] if err else None), capsize=5, error_kw=dict(lw=1.6))
-        if ref is not None:
-            ax.axhline(ref, color=M.COND_COLOR["CRS"], ls="--", lw=2.5, label=reflabel)
-            ax.legend(frameon=False, loc="upper left")
+        if ref is not None:              # data CRS (red)
+            ax.axhline(ref, color=M.COND_COLOR["CRS"], ls="--", lw=2.5)
+        if ctrl_ref is not None:         # data ctrl (black)
+            ax.axhline(ctrl_ref, color="k", ls="--", lw=2.5)
         ax.set_xticks(xpos); ax.set_xticklabels([short[c] for c in order], fontsize=12)
 
     fig, axes = plt.subplots(1, 3, figsize=(30, 6.8))
-    draw(axes[0], "mean", ref=tgt_s_mean); axes[0].set_ylabel("mean firing\nrate (Hz)")
-    draw(axes[1], "logsd", err="logsd_se", ref=tgt_s_lsd); axes[1].set_ylabel("across-cell\nlog-SD")
-    draw(axes[2], "corr", ref=0.0, reflabel="data ≈ 0"); axes[2].set_ylabel("mean pairwise\ncorr (E)")
+    draw(axes[0], "mean", ref=tgt_s_mean, ctrl_ref=tgt_c_mean); axes[0].set_ylabel("mean firing\nrate (Hz)")
+    draw(axes[1], "logsd", err="logsd_se", ref=tgt_s_lsd, ctrl_ref=tgt_c_lsd); axes[1].set_ylabel("across-cell\nlog-SD")
+    draw(axes[2], "corr", ref=0.0); axes[2].set_ylabel("mean pairwise\ncorr (E)")
     fig.suptitle("Coupled E–I Izhikevich: single-parameter routes to the CRS rate (incl. E–E coupling) "
                  "vs a two-parameter fit", fontsize=22, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.95))
@@ -197,8 +198,8 @@ def main():
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(15, 6.5))
-    draw(ax, "logsd", err="logsd_se", ref=tgt_s_lsd)
-    ax.legend(frameon=False, loc="upper right"); ax.set_ylabel("across-cell\nlog-SD")
+    draw(ax, "logsd", err="logsd_se", ref=tgt_s_lsd, ctrl_ref=tgt_c_lsd)
+    ax.set_ylabel("across-cell\nlog-SD")
     fig.tight_layout()
     M.savefig(fig, "20_dispersion_coupled_izh")
     plt.close(fig)

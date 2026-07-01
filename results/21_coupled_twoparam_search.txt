@@ -1,0 +1,9 @@
+                         cond      mean    logsd     corr                      note
+                    DATA ctrl  3.483333 0.379767 0.000000                          
+                     DATA CRS 13.393333 0.240697 0.000000                          
+                   model ctrl  3.573214 0.384121 0.003020                          
+             drive + Δ↓ (het) 13.329464 0.325162 0.002738   I_ext 52→101, Δ 5.6→0.6
+     drive + coupling↓ (W_EE) 11.533036 0.352253 0.003739   I_ext 52→97, W_EE ×0.99
+drive + inhibition↑ (W_IE,II) 13.650893 0.340849 0.003299 I_ext 52→183, inhib ×3.41
+           drive + noise↑ (σ) 15.949107 0.302687 0.002481    I_ext 52→53, σ 2.2→6.4
+      coupling↑ + inhibition↑  4.232143 0.373422 0.003353   W_EE ×1.40, inhib ×1.40

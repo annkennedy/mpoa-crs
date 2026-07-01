@@ -163,20 +163,22 @@ def main():
     xpos = [i + (1 if i >= GAP_AT else 0) for i in range(len(order))]
     short = {c: c.replace("  ", "\n").replace(" drive+Δ", "\ndrive+Δ").replace(" ↑", "\n↑").replace(" ↓", "\n↓") for c in order}
 
-    def draw_bars(ax, valcol, err=None, dataref=None):
+    def draw_bars(ax, valcol, err=None, ref=None, ctrl_ref=None):
         for i, (_, r) in enumerate(D.iterrows()):
             ax.bar(xpos[i], r[valcol], color=r["color"], edgecolor="k", linewidth=r["elw"],
                    yerr=(r[err] if err else None), capsize=5, error_kw=dict(lw=1.6))
-        if dataref is not None:
-            ax.axhline(dataref, color=M.COND_COLOR["CRS"], ls="--", lw=2.5, label="data CRS")
+        if ref is not None:              # data CRS (red)
+            ax.axhline(ref, color=M.COND_COLOR["CRS"], ls="--", lw=2.5)
+        if ctrl_ref is not None:         # data ctrl (black)
+            ax.axhline(ctrl_ref, color="k", ls="--", lw=2.5)
         ax.set_xticks(xpos); ax.set_xticklabels([short[c] for c in order], fontsize=13)
 
     # main: rate + dispersion
     fig, (axR, axD) = plt.subplots(1, 2, figsize=(21, 6.6))
-    draw_bars(axR, "mean", dataref=tgt_s_mean)
-    axR.set_ylabel("mean firing\nrate (Hz)"); axR.legend(frameon=False, loc="upper left")
-    draw_bars(axD, "logsd", err="logsd_se", dataref=tgt_s_lsd)
-    axD.set_ylabel("across-cell\nlog-SD"); axD.legend(frameon=False, loc="upper left")
+    draw_bars(axR, "mean", ref=tgt_s_mean, ctrl_ref=tgt_c_mean)
+    axR.set_ylabel("mean firing\nrate (Hz)")
+    draw_bars(axD, "logsd", err="logsd_se", ref=tgt_s_lsd, ctrl_ref=tgt_c_lsd)
+    axD.set_ylabel("across-cell\nlog-SD")
     fig.suptitle("Izhikevich: single-parameter routes to the CRS rate vs a two-parameter fit",
                  fontsize=22, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.95))
@@ -185,8 +187,8 @@ def main():
 
     # standalone dispersion (slide)
     fig, ax = plt.subplots(figsize=(13.5, 6.5))
-    draw_bars(ax, "logsd", err="logsd_se", dataref=tgt_s_lsd)
-    ax.set_ylabel("across-cell\nlog-SD"); ax.legend(frameon=False, loc="upper right")
+    draw_bars(ax, "logsd", err="logsd_se", ref=tgt_s_lsd, ctrl_ref=tgt_c_lsd)
+    ax.set_ylabel("across-cell\nlog-SD")
     fig.tight_layout()
     M.savefig(fig, "19_dispersion_izhikevich")
     plt.close(fig)

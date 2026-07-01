@@ -1,0 +1,12 @@
+          cond      mean    logsd  logsd_se   color  elw
+     DATA ctrl  3.483333 0.379767  0.041997 #9A9A9A  3.0
+    model ctrl  3.532004 0.361422  0.005722 #4C72B0  1.0
+      DATA CRS 13.393333 0.240697  0.044925 #C44E52  3.0
+       drive ↑ 13.410774 0.157297  0.004369 #DD8452  1.0
+   threshold ↓ 13.440038 0.172057  0.004687 #937860  1.0
+      hetero ↑ 13.402408 0.338235  0.007488 #8172B3  1.0
+  adaptation ↓  6.289605 0.325864  0.005839 #64B5CD  1.0
+JOINT  drive+Δ 13.393331 0.240888  0.005642 #55A868  1.0
+
+single knobs -> CRS rate: drive I_ext 66->85 pA; threshold v_t -40->-42.5 mV; heterogeneity Δ 0.9->3.1 mV; adaptation d 15->0 (max 6.3 Hz).
+JOINT fit: I_ext=83 pA + Δ(v_t)=1.5 mV -> 13.4 Hz, logSD 0.241 (data CRS 13.4 Hz / 0.241).
